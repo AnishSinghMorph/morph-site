@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, forwardRef } from "react";
 import dynamic from "next/dynamic";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -8,6 +8,7 @@ import Lenis from "lenis";
 import { animate } from "motion";
 import ScrollFloat from "./ScrollFloat";
 import GlassCursor from "./GlassCursor";
+import ScrollCinema from "./ScrollCinema";
 
 const InfiniteMenu = dynamic(() => import("./InfiniteMenu"), { ssr: false });
 
@@ -52,19 +53,26 @@ const works = [
 ];
 
 const services = [
-  { n: "01 / 06", img: "content_1.png", title: "Media Creatives", desc: "Motion graphics and screen content designed for large-format displays and video walls.", acc: "#e0803a" },
-  { n: "02 / 06", img: "content_2.png", title: "Software & Applications", desc: "Custom apps, kiosks, and interactive tools that run the experience day to day.", acc: "#7c5cff" },
-  { n: "03 / 06", img: "content_3.png", title: "Films & Content Creation", desc: "Brand films, product videos, and testimonials — shot, edited, delivered end to end.", acc: "#2f9e8f" },
-  { n: "04 / 06", img: "content_4.png", title: "Engagement Experiences", desc: "Interactive installations built to get people participating, not just watching.", acc: "#d15b4a" },
-  { n: "05 / 06", img: "content_5.png", title: "Technovation Centres", desc: "Full innovation and experience centers, from first concept through commissioning.", acc: "#3f7fd1" },
-  { n: "06 / 06", img: "content_6.png", title: "Film Digitization & Restoration", desc: "Archival footage cleaned up, restored, and made ready for a new life on screen.", acc: "#c9a227" },
+  { n: "01 / 06", img: "content_1.png", title: "Media Creatives", desc: "Motion graphics and screen content designed for large-format displays and video walls.", acc: "#ff6b57" },
+  { n: "02 / 06", img: "content_2.png", title: "Software & Applications", desc: "Custom apps, kiosks, and interactive tools that run the experience day to day.", acc: "#2f6fed" },
+  { n: "03 / 06", img: "content_3.png", title: "Films & Content Creation", desc: "Brand films, product videos, and testimonials — shot, edited, delivered end to end.", acc: "#22d3b0" },
+  { n: "04 / 06", img: "content_4.png", title: "Engagement Experiences", desc: "Interactive installations built to get people participating, not just watching.", acc: "#ff4fa3" },
+  { n: "05 / 06", img: "content_5.png", title: "Technovation Centres", desc: "Full innovation and experience centers, from first concept through commissioning.", acc: "#ffb238" },
+  { n: "06 / 06", img: "content_6.png", title: "Film Digitization & Restoration", desc: "Archival footage cleaned up, restored, and made ready for a new life on screen.", acc: "#6bcf63" },
 ];
 
 const processSteps = [
-  { n: "01", title: "Define", desc: "We dig deep to understand your brief, audience and the landscape you're moving into.", acc: "#e0803a" },
-  { n: "02", title: "Design", desc: "We craft strategy and concepts that shape the whole experience end to end.", acc: "#7c5cff" },
-  { n: "03", title: "Build", desc: "We bring ideas to life with pixel-perfect design and clean, robust production.", acc: "#2f9e8f" },
-  { n: "04", title: "Launch", desc: "We launch, optimise and support you every step of the way after go-live.", acc: "#d15b4a" },
+  { n: "01", title: "Define", desc: "We dig deep to understand your brief, audience and the landscape you're moving into.", acc: "#ff6b57" },
+  { n: "02", title: "Design", desc: "We craft strategy and concepts that shape the whole experience end to end.", acc: "#2f6fed" },
+  { n: "03", title: "Build", desc: "We bring ideas to life with pixel-perfect design and clean, robust production.", acc: "#22d3b0" },
+  { n: "04", title: "Launch", desc: "We launch, optimise and support you every step of the way after go-live.", acc: "#ff4fa3" },
+];
+
+const whyItems = [
+  { n: "01", title: "One studio, six disciplines", desc: "Media, software, films, engagement, technovation centres and restoration — under a single brief, one team, one point of contact.", acc: "#ff6b57" },
+  { n: "02", title: "24+ experiences shipped", desc: "From Wipro's Silicon Valley innovation centre to airport terminals in Bengaluru — real, delivered work across 8+ cities worldwide.", acc: "#2f6fed" },
+  { n: "03", title: "Concept through commissioning", desc: "We don't hand off after the pitch. Every experience centre we design, we also build, install, and support live.", acc: "#22d3b0" },
+  { n: "04", title: "Trusted by global brands", desc: "Wipro, AstraZeneca, Etihad, Herbalife and more already run on experiences we built for them.", acc: "#ff4fa3" },
 ];
 
 const filters = [
@@ -72,8 +80,26 @@ const filters = [
   ["engagement", "Engagement"], ["software", "Software & Apps"], ["films", "Films"], ["events", "Events"],
 ];
 
+const clientBrands = [
+  "Wipro", "AstraZeneca", "Tata Elxsi", "Etihad", "Baxter", "Herbalife",
+  "Infosys BPM", "Glance", "Business Sweden", "Bangalore Airport", "V-Guard", "ADNIC", "Informa", "Alfanar",
+];
+
 export default function Page() {
-  const heroRef = useRef(null);
+  const morphStripRef = useRef(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = () => setMenuOpen(false);
+
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === "Escape") closeMenu(); };
+    const onClick = (e) => { if (!e.target.closest(".menu-wrap")) closeMenu(); };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("click", onClick);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("click", onClick);
+    };
+  }, []);
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -127,7 +153,7 @@ export default function Page() {
       window.dispatchEvent(new CustomEvent("navchange"));
     };
     [
-      { el: heroRef.current, key: "top" },
+      { el: document.getElementById("reel"), key: "top" },
       { el: document.getElementById("services"), key: "services" },
       { el: document.getElementById("work"), key: "work" },
     ].forEach(({ el, key }) => {
@@ -138,49 +164,76 @@ export default function Page() {
       });
     });
 
-    /* ---- mobile drawer ---- */
-    const menuToggle = document.getElementById("menuToggle");
-    const drawer = document.getElementById("drawer");
-    const toggleDrawer = () => drawer.classList.toggle("open");
-    menuToggle.addEventListener("click", toggleDrawer);
-    const drawerLinks = [];
-    drawer.querySelectorAll("a").forEach((a) => {
-      const h = () => drawer.classList.remove("open");
-      a.addEventListener("click", h);
-      drawerLinks.push([a, h]);
-    });
-
-    /* ===== HERO scroll parallax (entrance is pure CSS so it paints instantly,
-       independent of hydration / heavy JS setup — no load lag) ===== */
     if (!reduced) {
-      gsap.to(".hero-photo img", { yPercent: 8, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: 1 } });
+      if (morphStripRef.current) {
+        const strip = morphStripRef.current;
+        gsap.fromTo(strip,
+          { y: 56, opacity: 0.45 },
+          {
+            y: 0, opacity: 1, ease: "none",
+            scrollTrigger: {
+              trigger: strip,
+              start: "top bottom",
+              end: "top 78%",
+              scrub: 1,
+            },
+          }
+        );
+      }
     }
 
-    /* ---- generic reveal ---- */
+    /* ---- shared reveal engine: depth + blur wipe, lightly scrubbed to scroll
+       so content keeps surfacing as you scroll rather than just fading in once ---- */
+    const revealFrom = { autoAlpha: 0, y: 46, scale: 0.95, filter: "blur(12px)" };
+    const revealTo = { autoAlpha: 1, y: 0, scale: 1, filter: "blur(0px)", ease: "power3.out" };
+
     gsap.utils.toArray(".reveal").forEach((el) => {
-      gsap.fromTo(el, { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 0.9, ease: "power2.out", scrollTrigger: { trigger: el, start: "top 88%" } });
+      gsap.fromTo(el, revealFrom, {
+        ...revealTo,
+        duration: 1.1,
+        scrollTrigger: { trigger: el, start: "top 92%", end: "top 62%", scrub: 0.6 },
+      });
     });
 
-    /* ---- stagger cards ---- */
-    gsap.utils.toArray(".stagger-card").forEach((el, i) => {
-      gsap.fromTo(el, { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.9, ease: "power2.out", delay: i * 0.1, scrollTrigger: { trigger: el, start: "top 92%" } });
+    /* one ScrollTrigger per group + GSAP stagger, instead of one per card */
+    const revealGroup = (containerSelector, itemSelector, stagger = 0.08) => {
+      document.querySelectorAll(containerSelector).forEach((container) => {
+        const items = container.querySelectorAll(itemSelector);
+        if (!items.length) return;
+        gsap.fromTo(items, revealFrom, {
+          ...revealTo,
+          duration: 0.95,
+          stagger,
+          scrollTrigger: { trigger: container, start: "top 88%", end: "bottom 55%", scrub: 0.6 },
+        });
+      });
+    };
+    revealGroup(".feature-list", ".feature-item", 0.06);
+    revealGroup("#workGrid", ".work-row", 0.03);
+
+    /* ---- WHY MORPH: spotlight follows scroll onto the active answer ---- */
+    gsap.utils.toArray(".why-item").forEach((el) => {
+      ScrollTrigger.create({
+        trigger: el, start: "top 60%", end: "bottom 60%",
+        onEnter: () => el.classList.add("active"),
+        onEnterBack: () => el.classList.add("active"),
+        onLeave: () => el.classList.remove("active"),
+        onLeaveBack: () => el.classList.remove("active"),
+      });
     });
 
-    /* ---- services rail ---- */
-    gsap.utils.toArray(".svc-card").forEach((el, i) => {
-      gsap.fromTo(el, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out", delay: (i % 6) * 0.08, scrollTrigger: { trigger: el, start: "top 90%" } });
-    });
-    const rail = document.getElementById("svcRail");
-    const railNext = document.getElementById("railNext");
-    const railPrev = document.getElementById("railPrev");
-    const nextH = () => rail.scrollBy({ left: 320, behavior: "smooth" });
-    const prevH = () => rail.scrollBy({ left: -320, behavior: "smooth" });
-    railNext.addEventListener("click", nextH);
-    railPrev.addEventListener("click", prevH);
-
-    /* ---- work cards reveal ---- */
-    gsap.utils.toArray(".work-card").forEach((el, i) => {
-      gsap.fromTo(el, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.7, ease: "power2.out", delay: (i % 8) * 0.06, scrollTrigger: { trigger: el, start: "top 92%" } });
+    /* ---- work: hover-to-preview showcase ---- */
+    const workRows = Array.from(document.querySelectorAll(".work-row"));
+    const workImgs = Array.from(document.querySelectorAll(".wp-img"));
+    const setActivePreview = (idx) => {
+      workRows.forEach((r) => r.classList.toggle("active", r.dataset.idx === String(idx)));
+      workImgs.forEach((img) => img.classList.toggle("active", img.dataset.idx === String(idx)));
+    };
+    const rowEnterHandlers = workRows.map((row) => {
+      const handler = () => setActivePreview(row.dataset.idx);
+      row.addEventListener("mouseenter", handler);
+      row.addEventListener("focus", handler);
+      return [row, handler];
     });
 
     /* ---- filters ---- */
@@ -191,14 +244,17 @@ export default function Page() {
       document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       const f = btn.dataset.f;
-      document.querySelectorAll(".work-card").forEach((card) => {
-        const show = f === "all" || card.dataset.cat === f;
-        gsap.to(card, {
+      let firstVisibleIdx = null;
+      workRows.forEach((row) => {
+        const show = f === "all" || row.dataset.cat === f;
+        if (show && firstVisibleIdx === null) firstVisibleIdx = row.dataset.idx;
+        gsap.to(row, {
           opacity: show ? 1 : 0, scale: show ? 1 : 0.92, duration: 0.35, ease: "power2.out",
-          onStart() { if (show) card.style.display = "block"; },
-          onComplete() { if (!show) card.style.display = "none"; },
+          onStart() { if (show) row.style.display = "flex"; },
+          onComplete() { if (!show) row.style.display = "none"; },
         });
       });
+      if (firstVisibleIdx !== null) setActivePreview(firstVisibleIdx);
     };
     filtersEl.addEventListener("click", filterHandler);
 
@@ -254,11 +310,9 @@ export default function Page() {
         });
       };
       springHover(".btn", { scale: 1.045, y: -3 });
-      springHover(".explore-btn", { scale: 1.04, y: -3 });
-      springHover(".rail-btn, .footer-social a, .hero-social a", { scale: 1.14, y: 0 });
-      springHover(".hero-arrow", { scale: 1.14, y: 0 });
+      springHover(".footer-social a, .nav-social a", { scale: 1.14, y: 0 });
       springHover(".svc-card", { scale: 1.015, y: -8 });
-      springHover(".work-card", { scale: 1.0, y: -6 });
+      springHover(".work-row", { scale: 1.0, y: 0 });
       springHover(".chip", { scale: 1.03, y: -2 });
       springHover(".filter-btn", { scale: 1.05, y: 0 });
 
@@ -310,10 +364,7 @@ export default function Page() {
     /* ================= cleanup ================= */
     return () => {
       anchorHandlers.forEach(([a, h]) => a.removeEventListener("click", h));
-      menuToggle.removeEventListener("click", toggleDrawer);
-      drawerLinks.forEach(([a, h]) => a.removeEventListener("click", h));
-      railNext.removeEventListener("click", nextH);
-      railPrev.removeEventListener("click", prevH);
+      rowEnterHandlers.forEach(([row, h]) => { row.removeEventListener("mouseenter", h); row.removeEventListener("focus", h); });
       filtersEl.removeEventListener("click", filterHandler);
       document.removeEventListener("click", openHandler);
       closeBtn.removeEventListener("click", closeHandler);
@@ -353,73 +404,12 @@ export default function Page() {
             <a href="#top" className="logo"><span className="dot" />Morph</a>
             <div className="nav-pill">
               <a href="#top" className="active" data-section="top">Home</a>
-              <a href="#work" data-section="work">Cases</a>
               <a href="#services" data-section="services">Service</a>
+              <a href="#work" data-section="work">Cases</a>
               <a href="https://www.getmorph.com/concept.html">About</a>
             </div>
             <div className="nav-cta">
-              <a href="https://www.getmorph.com/contact.html" className="btn" style={{ display: "none" }} id="navCtaDesktop">Contact us</a>
-              <button className="menu-btn" id="menuToggle" aria-label="Open menu"><span /><span /></button>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <div className="drawer" id="drawer">
-        <a href="#top">Home</a>
-        <a href="#work">Cases</a>
-        <a href="#services">Service</a>
-        <a href="https://www.getmorph.com/concept.html">About</a>
-        <a href="https://www.getmorph.com/contact.html">Contact</a>
-      </div>
-
-      <main id="top">
-        {/* HERO */}
-        <section className="hero" ref={heroRef}>
-          <div className="wrap">
-            <div className="hero-frame">
-              <div className="hero-photo">
-                <img id="heroPortrait" src="https://cdn.openart.ai/openart-ai/production/2026-07/create-image/xkyxTAjPyJcYBCxpxMmB/gpt-image-2-1_1782908736226_097843b2.png" alt="Morph — creative technology" />
-              </div>
-
-              <div className="hero-eyebrow-row">
-                <span className="eyebrow on-dark">Creative Technology Agency</span>
-              </div>
-
-              <div className="hero-content">
-                <div className="hero-row-top">
-                  <div />
-                  <div className="hero-caps">
-                    MEDIA<br />SOFTWARE<br />EXPERIENCES
-                    <span className="cap-note">Producing next-gen experiences for brands and enterprises around the world.</span>
-                  </div>
-                </div>
-
-                <div className="hero-row-bottom">
-                  <div className="hero-headline-wrap">
-                    <h1 className="hero-headline" id="heroHead">
-                      <span className="word" style={{ "--wd": "0s" }}><span>EXPERIENCES</span></span> <span className="word" style={{ "--wd": ".05s" }}><span>THAT</span></span> <span className="word" style={{ "--wd": ".1s" }}><span>MOVE</span></span><br />
-                      <span className="word" style={{ "--wd": ".16s" }}><span>TODAY</span></span> <span className="word" style={{ "--wd": ".21s" }}><span>&amp;</span></span> <span className="word" style={{ "--wd": ".26s" }}><span>INSPIRE</span></span> <span className="word" style={{ "--wd": ".31s" }}><span>TOMORROW.</span></span>
-                    </h1>
-                    <a href="#work" className="hero-arrow" aria-label="See our work">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M7 17L17 7M7 7h10v10" /></svg>
-                    </a>
-                  </div>
-
-                  <div className="hero-chips">
-                    <div className="chip liquid-glass">
-                      <span className="ic spin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" /></svg></span>
-                      <span className="chip-text"><b>NXT+</b><span>Creating what&apos;s next</span></span>
-                    </div>
-                    <div className="chip liquid-glass">
-                      <span className="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 6L9 17l-5-5" /></svg></span>
-                      <span className="chip-text"><b>24+</b><span>Experiences delivered</span></span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="hero-social">
+              <div className="nav-social">
                 <a href="https://www.instagram.com/morph.digital.solutions/" target="_blank" rel="noopener" aria-label="Instagram">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="2" y="2" width="20" height="20" rx="5" /><circle cx="12" cy="12" r="4" /></svg>
                 </a>
@@ -427,131 +417,51 @@ export default function Page() {
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4V8h4v1.5A6 6 0 0 1 16 8z" /><rect x="2" y="9" width="4" height="12" /><circle cx="4" cy="4" r="2" /></svg>
                 </a>
               </div>
-            </div>
-          </div>
-        </section>
-
-        {/* MORPH MARQUEE STRIP */}
-        <MorphStrip />
-
-        {/* MOVEMENT / 3-GRID */}
-        <section className="movement">
-          <div className="wrap">
-            <div className="movement-head">
-              <div className="movement-line">
-                <span>LET&apos;S MOVE</span>
-                <span className="badge-box"><span className="dot" />MORPH</span>
-              </div>
-              <div className="movement-line dim">BUILT FOR THE NEXT ERA</div>
-            </div>
-
-            <div className="grid3">
-              <div className="g3-card reveal">
-                <img src={`${IMG}/cw5.png`} alt="Wipro Silicon Valley Innovation Centre" />
-              </div>
-              <div className="g3-card g3-mid reveal">
-                <div className="g3-mid-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" /></svg></div>
-                <div>
-                  <h3>Bring Your Ideas to Life with Morph</h3>
-                  <p>We turn briefs into next-gen experiences that connect brands with audiences everywhere.</p>
-                  <a href="https://www.getmorph.com/contact.html">Work with Morph
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-                  </a>
+              <a href="https://www.getmorph.com/contact.html" className="btn" style={{ display: "none" }} id="navCtaDesktop">Contact us</a>
+              <div className="menu-wrap">
+                <button
+                  type="button"
+                  className="menu-btn"
+                  id="menuToggle"
+                  aria-label="Open menu"
+                  aria-expanded={menuOpen}
+                  onClick={(e) => { e.stopPropagation(); setMenuOpen((o) => !o); }}
+                >
+                  <span /><span />
+                </button>
+                <div className={`nav-dropdown${menuOpen ? " open" : ""}`} id="drawer" aria-hidden={!menuOpen}>
+                  <a href="#top" onClick={closeMenu}>Home</a>
+                  <a href="#services" onClick={closeMenu}>Service</a>
+                  <a href="#work" onClick={closeMenu}>Cases</a>
+                  <a href="https://www.getmorph.com/concept.html" onClick={closeMenu}>About</a>
+                  <a href="https://www.getmorph.com/contact.html" onClick={closeMenu}>Contact</a>
                 </div>
               </div>
-              <div className="g3-card reveal">
-                <img src={`${IMG}/cw15.png`} alt="AstraZeneca virtual reality experience" />
-              </div>
-            </div>
-
-            <div className="movement-foot">
-              <p className="reveal"><span style={{ color: "var(--gold)" }}>+</span> We build next-gen experiences that captivate today and define tomorrow.</p>
-              <a href="#work" className="explore-btn reveal">EXPLORE NOW
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M7 17L17 7M7 7h10v10" /></svg>
-              </a>
             </div>
           </div>
-        </section>
+        </div>
+      </header>
 
-        {/* STRATEGY / CREAM */}
-        <section className="strategy">
-          <div className="wrap">
-            <div className="strategy-top">
-              <div>
-                <ScrollFloat className="strategy-title">Creative Technology & Experience Design.</ScrollFloat>
-                <a href="#work" className="strategy-cta reveal">View Case Studies
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-                </a>
-              </div>
-              <div className="strategy-copy reveal">
-                <p>Case studies — showing how we build next-gen experiences that harness the power of technology with cutting-edge strategy.</p>
-                <small>We design clear digital systems and bold experiences for ambitious brands everywhere.</small>
-              </div>
+      <main id="top">
+        {/* SCROLL CINEMA — hero.mp4 scrubs with scroll and is the page's hero */}
+        <ScrollCinema />
+
+        {/* MORPH MARQUEE STRIP */}
+        <MorphStrip ref={morphStripRef} />
+
+        {/* WHY MORPH — sticky question, rotating answers as you scroll */}
+        <section className="why">
+          <div className="wrap why-grid">
+            <div className="why-sticky">
+              <span className="eyebrow on-dark">Why Morph</span>
+              <h2 className="why-title">Why<br />Morph?</h2>
             </div>
-
-            <div className="stat-bar reveal">
-              <div className="stat-item"><span className="stat-num">24+</span><span className="stat-label">Experiences delivered</span></div>
-              <div className="stat-div" />
-              <div className="avatars">
-                {["content_1.png", "content_2.png", "content_3.png", "content_4.png", "content_5.png"].map((a) => (
-                  <img src={`${IMG}/${a}`} alt="" key={a} />
-                ))}
-              </div>
-              <div className="stat-div" />
-              <div className="stat-item"><span className="stat-num">6</span><span className="stat-label">Service pillars</span></div>
-              <div className="stat-div" />
-              <div className="stat-item"><span className="stat-num">8+</span><span className="stat-label">Cities worldwide</span></div>
-            </div>
-
-            <div className="stagger-row">
-              <div className="stagger-card dark reveal">
-                <span className="stagger-tag">Strategy</span>
-                <div className="stagger-plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 5v14M5 12h14" /></svg></div>
-                <h3>Strategies that define the next standard.</h3>
-              </div>
-              <div className="stagger-card photo reveal">
-                <img src={`${IMG}/cw12.png`} alt="BLR Pulse app promotion" />
-                <span className="stagger-tag">Growth</span>
-                <div className="stagger-plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 5v14M5 12h14" /></svg></div>
-                <h3>High-velocity rollouts, backed by data.</h3>
-              </div>
-              <div className="stagger-card photo reveal">
-                <img src={`${IMG}/cw6.png`} alt="Mall of Asia abstract media" />
-                <span className="stagger-tag">Creative</span>
-                <div className="stagger-plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 5v14M5 12h14" /></svg></div>
-                <h3>Radical creativity at the speed of light.</h3>
-              </div>
-              <div className="stagger-card dark reveal">
-                <span className="stagger-tag">Powerful</span>
-                <div className="stagger-plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 5v14M5 12h14" /></svg></div>
-                <h3>Unstoppable talent, unified vision.</h3>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* OUR PROCESS */}
-        <section className="process">
-          <div className="wrap">
-            <div className="process-head">
-              <div>
-                <span className="eyebrow">Our Process</span>
-                <ScrollFloat className="process-title">Simple. Focused. Effective.</ScrollFloat>
-              </div>
-              <p className="process-sub reveal">A clear four-step path from first brief to launch — no wasted motion.</p>
-            </div>
-
-            <div className="process-notes">
-              <div className="p-ready">
-                Ready to launch
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-              </div>
-              {processSteps.map((s) => (
-                <div className="p-note reveal" key={s.n} style={{ "--acc": s.acc }}>
-                  <span className="p-pin" />
-                  <div className="p-num">{s.n}</div>
-                  <h3>{s.title}</h3>
-                  <p>{s.desc}</p>
+            <div className="why-list">
+              {whyItems.map((item) => (
+                <div className="why-item" key={item.n} style={{ "--acc": item.acc }}>
+                  <span className="why-num">{item.n}</span>
+                  <h3>{item.title}</h3>
+                  <p>{item.desc}</p>
                 </div>
               ))}
             </div>
@@ -569,18 +479,36 @@ export default function Page() {
               <p className="section-sub reveal">Six disciplines under one roof, built to move together on a single brief.</p>
             </div>
 
-            <div className="svc-rail" id="svcRail">
+            <div className="feature-list" id="svcRail">
               {services.map((s) => (
-                <article className="svc-card reveal" key={s.n} style={{ "--acc": s.acc }}>
-                  <div className="svc-num">{s.n}</div>
-                  <div className="svc-thumb"><img src={`${IMG}/${s.img}`} alt="" /></div>
-                  <div><h3 className="svc-title">{s.title}</h3><p className="svc-desc">{s.desc}</p></div>
+                <article className="feature-item svc-card" key={s.n} style={{ "--acc": s.acc }}>
+                  <span className="feature-num">{s.n}</span>
+                  <div className="feature-thumb"><img src={`${IMG}/${s.img}`} alt="" /></div>
+                  <div className="feature-body"><h3>{s.title}</h3><p>{s.desc}</p></div>
                 </article>
               ))}
             </div>
-            <div className="rail-ctrls">
-              <button className="rail-btn" id="railPrev" aria-label="Scroll left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M15 18l-6-6 6-6" /></svg></button>
-              <button className="rail-btn" id="railNext" aria-label="Scroll right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 18l6-6-6-6" /></svg></button>
+          </div>
+        </section>
+
+        {/* OUR PROCESS */}
+        <section className="process">
+          <div className="wrap">
+            <div className="section-head">
+              <div>
+                <span className="eyebrow">How We Work</span>
+                <ScrollFloat className="section-title" style={{ marginTop: 16 }}>Our Process</ScrollFloat>
+              </div>
+              <p className="section-sub reveal">A clear four-step path from first brief to launch — no wasted motion.</p>
+            </div>
+
+            <div className="feature-list">
+              {processSteps.map((s) => (
+                <div className="feature-item no-thumb" key={s.n} style={{ "--acc": s.acc }}>
+                  <span className="feature-num">{s.n}</span>
+                  <div className="feature-body"><h3>{s.title}</h3><p>{s.desc}</p></div>
+                </div>
+              ))}
             </div>
           </div>
         </section>
@@ -590,7 +518,7 @@ export default function Page() {
           <div className="wrap">
             <div className="section-head">
               <div>
-                <span className="eyebrow" style={{ color: "#8a7a2c" }}>Selected Work</span>
+                <span className="eyebrow on-dark">Selected Work</span>
                 <ScrollFloat className="section-title" style={{ marginTop: 16 }}>24 experiences, one studio.</ScrollFloat>
               </div>
               <p className="section-sub reveal">From airport terminals to brand experience centres — filter by the kind of work.</p>
@@ -602,17 +530,38 @@ export default function Page() {
               ))}
             </div>
 
-            <div className="work-grid" id="workGrid">
-              {works.map((w) => (
-                <div className="work-card reveal" data-cat={w.cat} key={`${w.img}-${w.name}`}>
-                  <img src={`${IMG}/${w.img}`} alt={w.name} loading="lazy" />
-                  <div className="work-card-info">
-                    <span className="wc-tag">{w.tag}</span>
-                    <div className="wc-name">{w.name}</div>
-                    <div className="wc-loc">{w.loc}</div>
-                  </div>
+            <div className="work-showcase">
+              <div className="work-list" id="workGrid">
+                {works.map((w, i) => (
+                  <button
+                    type="button"
+                    className={`work-row${i === 0 ? " active" : ""}`}
+                    data-cat={w.cat}
+                    data-idx={i}
+                    key={`${w.img}-${w.name}`}
+                  >
+                    <span className="wr-index">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="wr-name">{w.name}</span>
+                    <span className="wr-tag">{w.tag}</span>
+                    <span className="wr-loc">{w.loc}</span>
+                    <svg className="wr-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M7 17L17 7M7 7h10v10" /></svg>
+                  </button>
+                ))}
+              </div>
+              <div className="work-preview">
+                <div className="work-preview-frame">
+                  {works.map((w, i) => (
+                    <img
+                      key={`${w.img}-${w.name}`}
+                      className={`wp-img${i === 0 ? " active" : ""}`}
+                      data-idx={i}
+                      src={`${IMG}/${w.img}`}
+                      alt={w.name}
+                      loading="lazy"
+                    />
+                  ))}
                 </div>
-              ))}
+              </div>
             </div>
           </div>
         </section>
@@ -741,18 +690,38 @@ function Sparkle() {
   );
 }
 
-function MorphStrip() {
-  const seq = ["SHAPE", "SHIFT", "MORPH", "SHAPE", "SHIFT", "MORPH", "SHAPE", "SHIFT", "MORPH"];
+function BrandLabel({ name, className }) {
+  const parts = name.split(" ");
+  if (parts.length === 1) return <span className={className}>{name}</span>;
+  return (
+    <span className={className}>
+      {parts.map((part, i) => (
+        <span key={i} className="ms-part">{part}</span>
+      ))}
+    </span>
+  );
+}
+
+const MorphStrip = forwardRef(function MorphStrip(_, ref) {
   const render = (key) =>
-    seq.map((w, i) => (
+    clientBrands.map((name, i) => (
       <span key={`${key}-${i}`} style={{ display: "inline-flex", alignItems: "center", gap: 24 }}>
-        {w === "MORPH" ? <span className="ms-pill">MORPH</span> : <span className="ms-word">{w}</span>}
+        <BrandLabel name={name} className={i % 3 === 2 ? "ms-pill" : "ms-word"} />
         <Sparkle />
       </span>
     ));
   return (
-    <section className="morph-strip" aria-hidden="true">
-      <div className="ms-track">{render("a")}{render("b")}</div>
+    <section ref={ref} className="morph-strip" aria-labelledby="ms-heading">
+      <div className="ms-head movement-head">
+        <div className="movement-line">
+          <span id="ms-heading">OUR CLIENTS</span>
+          <span className="badge-box"><span className="dot" />TRUSTED</span>
+        </div>
+        <div className="movement-line dim">PARTNERS WORLDWIDE</div>
+      </div>
+      <div className="ms-marquee">
+        <div className="ms-track">{render("a")}{render("b")}</div>
+      </div>
     </section>
   );
-}
+});
