@@ -53,26 +53,26 @@ const works = [
 ];
 
 const services = [
-  { n: "01 / 06", img: "content_1.png", title: "Media Creatives", desc: "Motion graphics and screen content designed for large-format displays and video walls.", acc: "#ff6b57" },
+  { n: "01 / 06", img: "content_1.png", title: "Media Creatives", desc: "Motion graphics and screen content designed for large-format displays and video walls.", acc: "#FF8800" },
   { n: "02 / 06", img: "content_2.png", title: "Software & Applications", desc: "Custom apps, kiosks, and interactive tools that run the experience day to day.", acc: "#2f6fed" },
   { n: "03 / 06", img: "content_3.png", title: "Films & Content Creation", desc: "Brand films, product videos, and testimonials — shot, edited, delivered end to end.", acc: "#22d3b0" },
-  { n: "04 / 06", img: "content_4.png", title: "Engagement Experiences", desc: "Interactive installations built to get people participating, not just watching.", acc: "#ff4fa3" },
+  { n: "04 / 06", img: "content_4.png", title: "Engagement Experiences", desc: "Interactive installations built to get people participating, not just watching.", acc: "#FF8800" },
   { n: "05 / 06", img: "content_5.png", title: "Technovation Centres", desc: "Full innovation and experience centers, from first concept through commissioning.", acc: "#ffb238" },
   { n: "06 / 06", img: "content_6.png", title: "Film Digitization & Restoration", desc: "Archival footage cleaned up, restored, and made ready for a new life on screen.", acc: "#6bcf63" },
 ];
 
 const processSteps = [
-  { n: "01", title: "Define", desc: "We dig deep to understand your brief, audience and the landscape you're moving into.", acc: "#ff6b57" },
+  { n: "01", title: "Define", desc: "We dig deep to understand your brief, audience and the landscape you're moving into.", acc: "#FF8800" },
   { n: "02", title: "Design", desc: "We craft strategy and concepts that shape the whole experience end to end.", acc: "#2f6fed" },
   { n: "03", title: "Build", desc: "We bring ideas to life with pixel-perfect design and clean, robust production.", acc: "#22d3b0" },
-  { n: "04", title: "Launch", desc: "We launch, optimise and support you every step of the way after go-live.", acc: "#ff4fa3" },
+  { n: "04", title: "Launch", desc: "We launch, optimise and support you every step of the way after go-live.", acc: "#FF8800" },
 ];
 
 const whyItems = [
-  { n: "01", title: "One studio, six disciplines", desc: "Media, software, films, engagement, technovation centres and restoration — under a single brief, one team, one point of contact.", acc: "#ff6b57" },
+  { n: "01", title: "One studio, six disciplines", desc: "Media, software, films, engagement, technovation centres and restoration — under a single brief, one team, one point of contact.", acc: "#FF8800" },
   { n: "02", title: "24+ experiences shipped", desc: "From Wipro's Silicon Valley innovation centre to airport terminals in Bengaluru — real, delivered work across 8+ cities worldwide.", acc: "#2f6fed" },
   { n: "03", title: "Concept through commissioning", desc: "We don't hand off after the pitch. Every experience centre we design, we also build, install, and support live.", acc: "#22d3b0" },
-  { n: "04", title: "Trusted by global brands", desc: "Wipro, AstraZeneca, Etihad, Herbalife and more already run on experiences we built for them.", acc: "#ff4fa3" },
+  { n: "04", title: "Trusted by global brands", desc: "Wipro, AstraZeneca, Etihad, Herbalife and more already run on experiences we built for them.", acc: "#FF8800" },
 ];
 
 const filters = [
@@ -168,9 +168,9 @@ export default function Page() {
       if (morphStripRef.current) {
         const strip = morphStripRef.current;
         gsap.fromTo(strip,
-          { y: 56, opacity: 0.45 },
+          { x: -60, opacity: 0.45 },
           {
-            y: 0, opacity: 1, ease: "none",
+            x: 0, opacity: 1, ease: "none",
             scrollTrigger: {
               trigger: strip,
               start: "top bottom",
@@ -184,8 +184,8 @@ export default function Page() {
 
     /* ---- shared reveal engine: depth + blur wipe, lightly scrubbed to scroll
        so content keeps surfacing as you scroll rather than just fading in once ---- */
-    const revealFrom = { autoAlpha: 0, y: 46, scale: 0.95, filter: "blur(12px)" };
-    const revealTo = { autoAlpha: 1, y: 0, scale: 1, filter: "blur(0px)", ease: "power3.out" };
+    const revealFrom = { autoAlpha: 0, x: -60, scale: 0.95, filter: "blur(12px)" };
+    const revealTo = { autoAlpha: 1, x: 0, scale: 1, filter: "blur(0px)", ease: "power3.out" };
 
     gsap.utils.toArray(".reveal").forEach((el) => {
       gsap.fromTo(el, revealFrom, {
@@ -270,7 +270,7 @@ export default function Page() {
     });
 
     /* ---- footer letters ---- */
-    gsap.to("#footerLetters img", { opacity: 1, y: 0, duration: 1, ease: "power3.out", stagger: 0.08, scrollTrigger: { trigger: "#footerLetters", start: "top 92%" } });
+    gsap.to("#footerLetters img", { opacity: 1, x: 0, duration: 1, ease: "power3.out", stagger: 0.08, scrollTrigger: { trigger: "#footerLetters", start: "top 92%" } });
 
     /* ---- lightbox ---- */
     const lightbox = document.getElementById("lightbox");
@@ -401,7 +401,14 @@ export default function Page() {
       <header id="siteHeader">
         <div className="wrap">
           <div className="nav-shell liquid-glass">
-            <a href="#top" className="logo"><span className="dot" />Morph</a>
+            <a href="#top" className="logo">
+              <span className="dot" />
+              <span className="logo-img">
+                {["M","O","R","P","H"].map((l) => (
+                  <img src={`/assets/logo/${l}.png`} alt={l} key={l} />
+                ))}
+              </span>
+            </a>
             <div className="nav-pill">
               <a href="#top" className="active" data-section="top">Home</a>
               <a href="#services" data-section="services">Service</a>
@@ -598,7 +605,7 @@ export default function Page() {
         <section className="clients">
           <div className="wrap">
             <div className="section-head" style={{ marginBottom: 34 }}>
-              <div><span className="eyebrow">Trusted By</span><ScrollFloat className="section-title" style={{ marginTop: 16 }}>Our Clients</ScrollFloat></div>
+              <div><ScrollFloat className="section-title" style={{ marginTop: 16 }}>Our Clients</ScrollFloat></div>
             </div>
           </div>
           <div className="clients-fade">
@@ -610,8 +617,7 @@ export default function Page() {
         {/* CTA */}
         <section className="cta">
           <div className="wrap">
-            <span className="eyebrow" style={{ justifyContent: "center" }}>Let&apos;s Talk</span>
-            <h2 className="cta-title reveal">Drop a line if<br />you want to collab.</h2>
+            <ScrollFloat className="cta-title" style={{ marginTop: 22, marginBottom: 30 }}>Drop a line if you want to collab.</ScrollFloat>
             <p className="cta-sub">One studio, six disciplines, worldwide delivery. Tell us what needs to move.</p>
             <div className="cta-actions">
               <a href="https://www.getmorph.com/contact.html" className="btn">Get in touch
@@ -627,7 +633,14 @@ export default function Page() {
         <div className="wrap">
           <div className="footer-top">
             <div className="footer-brand">
-              <div className="logo"><span className="dot" />Morph</div>
+              <div className="logo">
+                <span className="dot" />
+                <span className="logo-img">
+                  {["M","O","R","P","H"].map((l) => (
+                    <img src={`/assets/logo/${l}.png`} alt={l} key={l} />
+                  ))}
+                </span>
+              </div>
               <p>A Creative Technology Company producing next-gen experiences for brands and enterprises worldwide.</p>
               <div className="footer-social" style={{ marginTop: 20 }}>
                 <a href="https://www.instagram.com/morph.digital.solutions/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="2" y="2" width="20" height="20" rx="5" /><circle cx="12" cy="12" r="4" /></svg></a>
@@ -715,7 +728,6 @@ const MorphStrip = forwardRef(function MorphStrip(_, ref) {
       <div className="ms-head movement-head">
         <div className="movement-line">
           <span id="ms-heading">OUR CLIENTS</span>
-          <span className="badge-box"><span className="dot" />TRUSTED</span>
         </div>
         <div className="movement-line dim">PARTNERS WORLDWIDE</div>
       </div>

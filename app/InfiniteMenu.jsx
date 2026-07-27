@@ -678,7 +678,7 @@ class InfiniteGridMenu {
 
   #init(onInit) {
     // Reuse an existing context if the canvas already has one (Strict Mode remount).
-    this.gl = this.canvas.getContext('webgl2', { antialias: true, alpha: false });
+    this.gl = this.canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: false });
     const gl = this.gl;
     if (!gl || gl.isContextLost()) {
       console.warn('InfiniteMenu: WebGL2 unavailable or context lost');

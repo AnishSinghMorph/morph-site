@@ -46,16 +46,16 @@ export default function ScrollFloat({
     const charEls = el.querySelectorAll(".char");
 
     if (reduced) {
-      gsap.set(charEls, { opacity: 1, yPercent: 0, scaleY: 1, scaleX: 1 });
+      gsap.set(charEls, { opacity: 1, xPercent: 0, scaleY: 1, scaleX: 1 });
       return;
     }
 
     const tween = gsap.fromTo(
       charEls,
-      { opacity: 0, yPercent: 120, scaleY: 2.3, scaleX: 0.7, transformOrigin: "50% 0%" },
+      { opacity: 0, xPercent: -80, scaleX: 1.8, scaleY: 0.7, transformOrigin: "0% 50%" },
       {
         opacity: 1,
-        yPercent: 0,
+        xPercent: 0,
         scaleY: 1,
         scaleX: 1,
         duration: animationDuration,
