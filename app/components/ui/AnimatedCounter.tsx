@@ -28,12 +28,14 @@ export default function AnimatedCounter({ value, label }: AnimatedCounterProps) 
       el.textContent = target + suffix;
       return;
     }
+    let tween: gsap.core.Tween | null = null;
     const st = ScrollTrigger.create({
       trigger: el,
       start: "top 90%",
       once: true,
       onEnter() {
-        gsap.to(
+        el.textContent = "0";
+        tween = gsap.to(
           { val: 0 },
           {
             val: target,
@@ -46,12 +48,15 @@ export default function AnimatedCounter({ value, label }: AnimatedCounterProps) 
         );
       },
     });
-    return () => st.kill();
+    return () => {
+      st.kill();
+      tween?.kill();
+    };
   }, [value]);
 
   return (
     <div className="fp-stat">
-      <div className="fp-num" ref={numRef}>0</div>
+      <div className="fp-num" ref={numRef}>{value}</div>
       <div className="fp-label">{label}</div>
     </div>
   );
