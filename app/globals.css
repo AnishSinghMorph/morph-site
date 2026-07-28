@@ -265,12 +265,13 @@ footer .logo-img{height:28px;}
 @media(max-width:900px){.work-showcase{grid-template-columns:1fr;gap:28px;}}
 
 .work-list{display:flex;flex-direction:column;}
+.work-row-wrap{display:flex;flex-direction:column;}
+.work-list > .work-row-wrap:last-child .work-row{border-bottom:1px solid var(--line);}
 .work-row{
   width:100%;display:flex;align-items:center;gap:20px;padding:20px 4px;
   border-top:1px solid var(--line);background:none;text-align:left;cursor:pointer;
   transition:padding-left .3s var(--ease);
 }
-.work-list > .work-row:last-child{border-bottom:1px solid var(--line);}
 .work-row:hover,.work-row.active{padding-left:14px;}
 .wr-index{font-family:var(--mono);font-size:12px;color:var(--stone);flex-shrink:0;width:24px;}
 .wr-name{font-family:var(--display);font-weight:600;font-size:19px;color:var(--cream2);transition:color .3s;flex-shrink:0;}
@@ -281,6 +282,9 @@ footer .logo-img{height:28px;}
 .work-row:hover .wr-arrow,.work-row.active .wr-arrow{opacity:1;transform:translate(0,0);}
 @media(max-width:640px){.wr-tag,.wr-loc{display:none;}.wr-name{flex:1;}}
 
+/* mobile-only per-row accordion image (desktop uses the sticky side panel) */
+.work-row-expand{display:none;}
+
 .work-preview{position:sticky;top:120px;}
 .work-preview-frame{position:relative;width:100%;aspect-ratio:4/5;border-radius:20px;overflow:hidden;background:var(--ink2);}
 .wp-img{
@@ -288,7 +292,21 @@ footer .logo-img{height:28px;}
   opacity:0;transform:scale(1.06);transition:opacity .5s var(--ease),transform .6s var(--ease);
 }
 .wp-img.active{opacity:1;transform:scale(1);}
-@media(max-width:900px){.work-preview{position:relative;top:0;order:-1;}.work-preview-frame{aspect-ratio:16/9;}}
+@media(max-width:900px){
+  /* the shared top preview panel doesn't translate well to touch — each
+     row expands inline on tap to show its own image instead */
+  .work-preview{display:none;}
+  .work-row-expand{
+    display:grid;grid-template-rows:0fr;
+    transition:grid-template-rows .45s var(--ease);
+  }
+  .work-row.active + .work-row-expand{grid-template-rows:1fr;}
+  .work-row-expand-inner{overflow:hidden;}
+  .work-row-expand-inner img{
+    width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px;
+    margin:4px 4px 20px;display:block;
+  }
+}
 
 /* ===== FOOTPRINT ===== */
 .footprint{background:var(--ink);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
@@ -306,11 +324,22 @@ footer .logo-img{height:28px;}
 .logo-row img:hover{opacity:1;}
 .logo-row.fwd{animation:mq 44s linear infinite;}
 .logo-row.rev{animation:mq 44s linear infinite reverse;}
+@media(max-width:640px){
+  .clients{padding:64px 0;}
+  .logo-row{gap:32px;}
+  .logo-row img{height:24px;}
+  .logo-row.fwd,.logo-row.rev{animation-duration:28s;}
+}
 @keyframes mq{from{transform:translateX(0);}to{transform:translateX(-50%);}}
 .clients-fade{position:relative;}
 .clients-fade::before,.clients-fade::after{content:'';position:absolute;top:0;bottom:0;width:120px;z-index:2;pointer-events:none;}
 .clients-fade::before{left:0;background:linear-gradient(90deg,var(--ink),transparent);}
 .clients-fade::after{right:0;background:linear-gradient(270deg,var(--ink),transparent);}
+@media(max-width:640px){
+  /* a fixed 120px fade eats well over half a narrow phone screen on each
+     edge, leaving almost nothing clearly visible in the middle */
+  .clients-fade::before,.clients-fade::after{width:15vw;max-width:60px;}
+}
 
 /* ===== CTA ===== */
 .cta{background:var(--ink);padding:140px 0;text-align:center;position:relative;}
@@ -389,12 +418,6 @@ footer{background:var(--ink);border-top:1px solid var(--line);padding-top:70px;}
 .scroll-float-inner{display:inline;}
 .scroll-float .word{display:inline-block;white-space:nowrap;}
 .scroll-float .char{display:inline-block;will-change:transform,opacity;}
-
-/* ===== ORANGE SMOKE CURSOR (canvas particle trail, see CursorEffect.tsx) ===== */
-.cursor-effect{
-  position:fixed;inset:0;z-index:9999;pointer-events:none;mix-blend-mode:screen;
-}
-@media (hover:none),(pointer:coarse){.cursor-effect{display:none;}}
 
 /* ===== LIQUID GLASS (simeydotme-style refraction) ===== */
 .liquid-glass{

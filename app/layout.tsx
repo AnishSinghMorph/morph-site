@@ -4,7 +4,6 @@ import "./globals.css";
 import Header from "./components/layout/Header";
 import Footer from "./components/layout/Footer";
 import SmoothScroll from "./components/layout/SmoothScroll";
-import CursorEffect from "./CursorEffect";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.getmorph.com"),
@@ -47,7 +46,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <feDisplacementMap in="SourceGraphic" in2="blurred" scale="72" xChannelSelector="R" yChannelSelector="G" />
           </filter>
         </svg>
-        <CursorEffect />
         <SmoothScroll />
         <Header />
         {children}
