@@ -781,3 +781,10 @@ header.scrolled .nav-shell.liquid-glass{
 
 /* ===== SECTION CTA ROW (View All links under featured grids) ===== */
 .section-cta-row{display:flex;justify-content:center;margin-top:48px;}
+
+/* ===== HOME FAQ (general site FAQ, big blurred MORPH watermark behind it) ===== */
+.home-faq{position:relative;isolation:isolate;background:var(--ink);padding:130px 0;overflow:hidden;}
+.home-faq-watermark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:clamp(4px,3vw,32px);opacity:.07;filter:blur(6px);pointer-events:none;z-index:0;}
+.home-faq-watermark img{height:clamp(110px,20vw,300px);width:auto;filter:brightness(0) invert(1);}
+.home-faq-wrap{position:relative;z-index:1;max-width:760px;}
+@media(prefers-reduced-motion:reduce){.home-faq-watermark{filter:blur(4px);}}
