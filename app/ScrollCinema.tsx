@@ -7,14 +7,14 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 const VIDEO_SRC = "/assets/hero-scrub.mp4";
 
 /* fade in a→b, hold b→c, fade out c→d */
-function windowFn(p, a, b, c, d) {
+function windowFn(p: number, a: number, b: number, c: number, d: number): number {
   if (p <= a || p >= d) return 0;
   if (p < b) return (p - a) / (b - a);
   if (p > c) return (d - p) / (d - c);
   return 1;
 }
 
-const PHASES = [
+const PHASES: { a: number; b: number; c: number; d: number }[] = [
   { a: 0.02, b: 0.09, c: 0.2, d: 0.28 },
   { a: 0.3, b: 0.38, c: 0.52, d: 0.6 },
   { a: 0.62, b: 0.7, c: 0.8, d: 0.87 },
@@ -22,8 +22,8 @@ const PHASES = [
 ];
 
 export default function ScrollCinema() {
-  const rootRef = useRef(null);
-  const videoRef = useRef(null);
+  const rootRef = useRef<HTMLElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -34,14 +34,14 @@ export default function ScrollCinema() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) return; // CSS lays the phases out statically
 
-    const phaseEls = Array.from(root.querySelectorAll(".cinema-phase"));
-    const cardSets = phaseEls.map((el) => Array.from(el.querySelectorAll(".cinema-stagger > *")));
-    const barEl = root.querySelector(".cinema-bar i");
+    const phaseEls = Array.from(root.querySelectorAll<HTMLElement>(".cinema-phase"));
+    const cardSets = phaseEls.map((el) => Array.from(el.querySelectorAll<HTMLElement>(".cinema-stagger > *")));
+    const barEl = root.querySelector<HTMLElement>(".cinema-bar i");
 
-    let progress = 0;
-    let duration = 0;
-    let seeking = false;
-    let raf = null;
+    let progress: number = 0;
+    let duration: number = 0;
+    let seeking: boolean = false;
+    let raf: number | null = null;
 
     const onMeta = () => { duration = video.duration || 0; };
     const onSeeked = () => { seeking = false; };
