@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -134,9 +135,9 @@ export default function ScrollCinema() {
               <a href="#work" className="pill-btn">Explore Work
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M7 17L17 7M7 7h10v10" /></svg>
               </a>
-              <a href="#services" className="pill-btn pill-btn-accent">Our Services
+              <Link href="/services" className="pill-btn pill-btn-accent">Our Services
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M7 17L17 7M7 7h10v10" /></svg>
-              </a>
+              </Link>
             </div>
           </div>
         </div>
