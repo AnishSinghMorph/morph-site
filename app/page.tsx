@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, forwardRef, type CSSProperties } from "react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { animate } from "motion";
@@ -10,12 +9,18 @@ import ScrollFloat from "./ScrollFloat";
 import ScrollCinema from "./ScrollCinema";
 import { IMG, works, whyItems, processSteps, clientBrands, filters, menuItems } from "@/lib/site-data";
 import SectionHeading from "@/app/components/ui/SectionHeading";
-import ServiceCard from "@/app/components/cards/ServiceCard";
-import IndustryCard from "@/app/components/cards/IndustryCard";
-import { serviceSummaries } from "@/app/services/data";
-import { useCaseSummaries } from "@/app/use-cases/data";
+import FAQAccordion from "@/app/components/ui/FAQAccordion";
 
 const InfiniteMenu = dynamic(() => import("./InfiniteMenu"), { ssr: false });
+
+const generalFaqs = [
+  { q: "What does Morph actually do?", a: "We're a creative technology studio — media, software, films, engagement experiences, technovation centres and film restoration, all under one roof." },
+  { q: "Where is Morph based, and where do you deliver?", a: "We're based in Bengaluru, with delivered work across 8+ cities worldwide, from California to Dubai." },
+  { q: "Do you work directly with our team, or through an agency?", a: "Both — we work directly with brand and marketing teams, and alongside agencies as the production and technology partner." },
+  { q: "How long does a typical project take?", a: "It depends on scope — a single film can take weeks, a full technovation centre can take months. We scope timelines during the Define stage of every project." },
+  { q: "Can you handle a project end to end, or just one part of it?", a: "Either — some clients bring us in for one discipline, others use us concept through commissioning across the whole build." },
+  { q: "How do we start a project with Morph?", a: "Get in touch through the contact page or give us a call — we'll set up a first conversation to understand your brief." },
+];
 
 export default function Page() {
   const morphStripRef = useRef<HTMLElement>(null);
@@ -224,50 +229,6 @@ export default function Page() {
           </div>
         </section>
 
-        {/* SERVICES */}
-        <section className="services" id="services">
-          <div className="wrap">
-            <SectionHeading
-              eyebrow="What We Do"
-              title="Services We Offer"
-              sub="Six disciplines under one roof, built to move together on a single brief."
-            />
-            <div className="card-grid">
-              {serviceSummaries.map((item) => (
-                <ServiceCard item={item} key={item.slug} />
-              ))}
-            </div>
-            <div className="section-cta-row">
-              <Link href="/services" className="explore-btn">
-                View All Services
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M7 17L17 7M7 7h10v10" /></svg>
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* USE CASES */}
-        <section className="services" id="use-cases">
-          <div className="wrap">
-            <SectionHeading
-              eyebrow="Who We Work With"
-              title="Use Cases"
-              sub="Real industries, real clients — from pharma VR to airport terminals."
-            />
-            <div className="card-grid">
-              {useCaseSummaries.map((item) => (
-                <IndustryCard item={item} key={item.slug} />
-              ))}
-            </div>
-            <div className="section-cta-row">
-              <Link href="/use-cases" className="explore-btn">
-                View All Industries
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M7 17L17 7M7 7h10v10" /></svg>
-              </Link>
-            </div>
-          </div>
-        </section>
-
         {/* OUR PROCESS */}
         <section className="process">
           <div className="wrap">
@@ -381,6 +342,19 @@ export default function Page() {
           <div className="clients-fade">
             <LogoRow className="logo-row fwd" ids={Array.from({ length: 25 }, (_, i) => i + 1)} />
             <LogoRow className="logo-row rev" ids={Array.from({ length: 25 }, (_, i) => i + 26)} />
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <section className="home-faq">
+          <div className="home-faq-watermark" aria-hidden="true">
+            {["M", "O", "R", "P", "H"].map((l) => (
+              <img src={`/assets/logo/${l}.png`} alt="" key={l} />
+            ))}
+          </div>
+          <div className="wrap home-faq-wrap">
+            <SectionHeading eyebrow="Questions" title="Frequently Asked Questions" onDark />
+            <FAQAccordion items={generalFaqs} />
           </div>
         </section>
 
