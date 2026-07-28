@@ -50,6 +50,14 @@ export default function ScrollCinema() {
     video.addEventListener("seeked", onSeeked);
     if (video.readyState >= 1) duration = video.duration || 0;
 
+    /* Mobile browsers (iOS Safari in particular) won't decode/paint a
+       single frame from a <video> that's never actually played — setting
+       .currentTime alone on an unplayed element is unreliable there, so
+       the scrub-driven hero can render as a blank/black frame on mobile.
+       A muted play() immediately followed by pause() "unlocks" the
+       element so the currentTime scrubbing below actually paints frames. */
+    video.play().then(() => video.pause()).catch(() => {});
+
     const st = ScrollTrigger.create({
       trigger: root,
       start: "top top",
@@ -110,6 +118,7 @@ export default function ScrollCinema() {
           className="cinema-video"
           src={VIDEO_SRC}
           muted
+          autoPlay
           playsInline
           preload="auto"
         />
