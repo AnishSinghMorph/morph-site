@@ -45,7 +45,7 @@ export default async function ServiceDetailPage({ params }: Params) {
   if (!service) notFound();
 
   const caseStudies = works.filter((w) => service.caseStudyWorkSlugs.includes(w.slug));
-  const related = serviceSummaries.filter((s) => service.relatedServiceSlugs.includes(s.slug));
+  const related = serviceSummaries.filter((s) => service.relatedServiceSlugs.includes(s.slug) && s.status === "live");
   const breadcrumbs = [
     { label: "Home", href: "/" },
     { label: "Services", href: "/services" },
