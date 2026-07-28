@@ -1,16 +1,20 @@
 import { IMG } from "@/lib/site-data";
 import type { Service, ServiceSummary } from "@/lib/types";
 
-export const serviceSummaries: ServiceSummary[] = [
-  {
-    slug: "media-creatives",
-    title: "Media Creatives",
-    tagline: "Screen content built for scale, not shrunk to fit.",
-    heroImage: `${IMG}/content_1.png`,
-    accent: "#FF8800",
-    summary: "Motion graphics and screen content designed for large-format displays and video walls.",
-    status: "live",
-  },
+// Canonical slug order for the hub grid / Home featured grid. Every slug
+// here must appear either in `services` (full deep content, status "live")
+// or in `comingSoonStubs` (card-only fields, status "coming-soon") — never
+// both, so there's exactly one place that owns each service's card data.
+const SERVICE_ORDER = [
+  "media-creatives",
+  "software-applications",
+  "films-content-creation",
+  "engagement-experiences",
+  "technovation-centres",
+  "film-digitization-restoration",
+] as const;
+
+const comingSoonStubs: ServiceSummary[] = [
   {
     slug: "software-applications",
     title: "Software & Applications",
@@ -118,3 +122,21 @@ export const services: Service[] = [
     relatedServiceSlugs: ["engagement-experiences", "technovation-centres", "films-content-creation"],
   },
 ];
+
+function toSummary(service: Service): ServiceSummary {
+  const { slug, title, tagline, heroImage, accent, summary, status } = service;
+  return { slug, title, tagline, heroImage, accent, summary, status };
+}
+
+// Derived, not hand-duplicated: a slug's card data always comes from its
+// full `Service` entry when one exists (so `status: "live"` can never
+// point at a missing detail page, and hero image/summary/etc. can never
+// drift between the card and the detail page), falling back to the
+// coming-soon stub otherwise.
+export const serviceSummaries: ServiceSummary[] = SERVICE_ORDER.map((slug) => {
+  const full = services.find((s) => s.slug === slug);
+  if (full) return toSummary(full);
+  const stub = comingSoonStubs.find((s) => s.slug === slug);
+  if (!stub) throw new Error(`No card data for service slug "${slug}"`);
+  return stub;
+});

@@ -1,7 +1,20 @@
 import { IMG } from "@/lib/site-data";
 import type { UseCase, UseCaseSummary } from "@/lib/types";
 
-export const useCaseSummaries: UseCaseSummary[] = [
+// Canonical slug order for the hub grid / Home featured grid. Every slug
+// here must appear either in `useCases` (full deep content, status "live")
+// or in `comingSoonStubs` (card-only fields, status "coming-soon") — never
+// both, so there's exactly one place that owns each industry's card data.
+const USE_CASE_ORDER = [
+  "technology-enterprise",
+  "pharma-healthcare",
+  "aviation-travel",
+  "fmcg-retail",
+  "finance-insurance",
+  "government-public-infra",
+] as const;
+
+const comingSoonStubs: UseCaseSummary[] = [
   {
     slug: "technology-enterprise",
     title: "Technology & Enterprise",
@@ -10,15 +23,6 @@ export const useCaseSummaries: UseCaseSummary[] = [
     accent: "#2f6fed",
     summary: "Innovation centres and brand experiences for the world's technology leaders.",
     status: "coming-soon",
-  },
-  {
-    slug: "pharma-healthcare",
-    title: "Pharma & Healthcare",
-    tagline: "Bringing complex healthcare stories to life.",
-    heroImage: `${IMG}/cw15.png`,
-    accent: "#22d3b0",
-    summary: "Immersive, compliant experiences that bring complex healthcare stories to life.",
-    status: "live",
   },
   {
     slug: "aviation-travel",
@@ -104,3 +108,18 @@ export const useCases: UseCase[] = [
     ],
   },
 ];
+
+function toSummary(useCase: UseCase): UseCaseSummary {
+  const { slug, title, tagline, heroImage, accent, summary, status } = useCase;
+  return { slug, title, tagline, heroImage, accent, summary, status };
+}
+
+// Derived, not hand-duplicated — see the equivalent comment in
+// app/services/data.ts for why.
+export const useCaseSummaries: UseCaseSummary[] = USE_CASE_ORDER.map((slug) => {
+  const full = useCases.find((u) => u.slug === slug);
+  if (full) return toSummary(full);
+  const stub = comingSoonStubs.find((u) => u.slug === slug);
+  if (!stub) throw new Error(`No card data for use-case slug "${slug}"`);
+  return stub;
+});
