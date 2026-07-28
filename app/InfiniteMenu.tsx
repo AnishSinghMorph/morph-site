@@ -2,13 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { mat4, quat, vec2, vec3 } from 'gl-matrix';
-
-interface MenuItem {
-  image: string;
-  link: string;
-  title: string;
-  description: string;
-}
+import type { MenuItem } from '@/lib/types';
 
 const discVertShaderSource = `#version 300 es
 

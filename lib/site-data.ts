@@ -1,18 +1,4 @@
-export interface WorkItem {
-  slug: string;
-  img: string;
-  tag: string;
-  name: string;
-  loc: string;
-  cat: "experience" | "media" | "engagement" | "software" | "films" | "events";
-}
-
-export interface MenuItem {
-  image: string;
-  link: string;
-  title: string;
-  description: string;
-}
+import type { WorkItem, MenuItem } from "./types";
 
 export const IMG = "https://www.getmorph.com/images/illuminum";
 
