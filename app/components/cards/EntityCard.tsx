@@ -18,7 +18,7 @@ export default function EntityCard({ slug, title, summary, heroImage, accent, st
   const content = (
     <>
       <div className="entity-card-media">
-        <Image src={heroImage} alt={title} fill sizes="(max-width: 760px) 100vw, 33vw" style={{ objectFit: "cover" }} />
+        <Image src={heroImage} alt={title} fill sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 33vw" style={{ objectFit: "cover" }} />
       </div>
       <div className="entity-card-body">
         <h3>{title}</h3>
