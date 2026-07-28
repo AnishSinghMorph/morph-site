@@ -285,19 +285,28 @@ export default function Page() {
             <div className="work-showcase">
               <div className="work-list" id="workGrid">
                 {works.map((w, i) => (
-                  <button
-                    type="button"
-                    className={`work-row${i === 0 ? " active" : ""}`}
-                    data-cat={w.cat}
-                    data-idx={i}
-                    key={`${w.img}-${w.name}`}
-                  >
-                    <span className="wr-index">{String(i + 1).padStart(2, "0")}</span>
-                    <span className="wr-name">{w.name}</span>
-                    <span className="wr-tag">{w.tag}</span>
-                    <span className="wr-loc">{w.loc}</span>
-                    <svg className="wr-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M7 17L17 7M7 7h10v10" /></svg>
-                  </button>
+                  <div className="work-row-wrap" key={`${w.img}-${w.name}`}>
+                    <button
+                      type="button"
+                      className={`work-row${i === 0 ? " active" : ""}`}
+                      data-cat={w.cat}
+                      data-idx={i}
+                    >
+                      <span className="wr-index">{String(i + 1).padStart(2, "0")}</span>
+                      <span className="wr-name">{w.name}</span>
+                      <span className="wr-tag">{w.tag}</span>
+                      <span className="wr-loc">{w.loc}</span>
+                      <svg className="wr-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M7 17L17 7M7 7h10v10" /></svg>
+                    </button>
+                    {/* mobile-only: each row expands inline to show its own
+                        image on tap, instead of relying on the shared side
+                        preview panel (which stays desktop-only) */}
+                    <div className="work-row-expand">
+                      <div className="work-row-expand-inner">
+                        <img src={`${IMG}/${w.img}`} alt={w.name} loading="lazy" />
+                      </div>
+                    </div>
+                  </div>
                 ))}
               </div>
               <div className="work-preview">
