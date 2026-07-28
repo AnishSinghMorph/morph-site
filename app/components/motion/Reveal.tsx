@@ -46,7 +46,7 @@ export default function Reveal({ children, as = "div", className = "", style, de
 
   const Tag = as as ElementType;
   return (
-    <Tag ref={ref} className={className} style={style}>
+    <Tag ref={ref} className={`reveal-init${className ? ` ${className}` : ""}`} style={style}>
       {children}
     </Tag>
   );

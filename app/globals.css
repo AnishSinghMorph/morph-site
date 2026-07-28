@@ -343,6 +343,11 @@ footer{background:var(--ink);border-top:1px solid var(--line);padding-top:70px;}
 
 .reveal,.feature-item,.work-row{opacity:0;transform:translateX(-60px) scale(.95);filter:blur(12px);}
 
+/* pre-hides <Reveal> children in SSR HTML so there's no flash-then-hide on
+   hydration; the component's own GSAP tween (or reduced-motion gsap.set)
+   sets an inline opacity that overrides this class once it mounts */
+.reveal-init{opacity:0;}
+
 @media(prefers-reduced-motion:reduce){
   *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important;}
 }

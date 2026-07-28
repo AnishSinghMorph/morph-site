@@ -1,4 +1,5 @@
 import ScrollFloat from "@/app/ScrollFloat";
+import Reveal from "@/app/components/motion/Reveal";
 
 interface SectionHeadingProps {
   eyebrow: string;
@@ -16,7 +17,11 @@ export default function SectionHeading({ eyebrow, title, sub, onDark = false }: 
           {title}
         </ScrollFloat>
       </div>
-      {sub && <p className="section-sub reveal">{sub}</p>}
+      {sub && (
+        <Reveal as="div" className="section-sub">
+          {sub}
+        </Reveal>
+      )}
     </div>
   );
 }
