@@ -1,13 +1,21 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-/**
- * GSAP char-by-char "float in on scroll" heading.
- * Adapted from reactbits.dev/text-animations/scroll-float.
- */
+interface ScrollFloatProps {
+  children: ReactNode;
+  as?: "h1" | "h2" | "h3";
+  className?: string;
+  style?: CSSProperties;
+  animationDuration?: number;
+  ease?: string;
+  scrollStart?: string;
+  scrollEnd?: string;
+  stagger?: number;
+}
+
 export default function ScrollFloat({
   children,
   as: Tag = "h2",
@@ -18,12 +26,11 @@ export default function ScrollFloat({
   scrollStart = "top 88%",
   scrollEnd = "top 40%",
   stagger = 0.03,
-}) {
-  const containerRef = useRef(null);
+}: ScrollFloatProps) {
+  const containerRef = useRef<HTMLHeadingElement>(null);
 
   const tokens = useMemo(() => {
     const text = typeof children === "string" ? children : "";
-    // split but keep the whitespace tokens so lines can wrap between words
     return text.split(/(\s+)/).map((tok, ti) => {
       if (/^\s+$/.test(tok)) return <span key={`s${ti}`}> </span>;
       return (
