@@ -33,7 +33,7 @@ export default function GlassCursor() {
     const onLeave = () => { el.style.opacity = "0"; shown = false; };
     const onOver = (e: PointerEvent) => {
       const target = e.target as HTMLElement;
-      const interactive = target.closest?.("a, button, .work-card, .svc-card, .entity-card, .chip, input, textarea, [role='button']");
+      const interactive = target.closest?.("a, button, .work-card, .entity-card, .chip, input, textarea, [role='button']");
       el.classList.toggle("is-hot", !!interactive);
     };
 
