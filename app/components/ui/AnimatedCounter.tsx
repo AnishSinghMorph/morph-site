@@ -23,6 +23,11 @@ export default function AnimatedCounter({ value, label }: AnimatedCounterProps) 
     }
     const target = parseFloat(match[1]);
     const suffix = match[2];
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      el.textContent = target + suffix;
+      return;
+    }
     const st = ScrollTrigger.create({
       trigger: el,
       start: "top 90%",
