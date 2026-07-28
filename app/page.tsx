@@ -26,63 +26,80 @@ export default function Page() {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const ctx = gsap.context(() => {});
 
-    if (!reduced) {
-      if (morphStripRef.current) {
-        const strip = morphStripRef.current;
-        gsap.fromTo(strip,
-          { x: -60, opacity: 0.45 },
-          {
-            x: 0, opacity: 1, ease: "none",
-            scrollTrigger: {
-              trigger: strip,
-              start: "top bottom",
-              end: "top 78%",
-              scrub: 1,
-            },
-          }
-        );
+    /* All GSAP tween / ScrollTrigger creation for this page is scoped to this
+       context so cleanup can revert only what THIS component created, instead
+       of nuking every ScrollTrigger/tween in the app (which would kill the
+       header-scroll and footer-letter animations owned by the persistent
+       root layout). */
+    const ctx = gsap.context(() => {
+      if (!reduced) {
+        if (morphStripRef.current) {
+          const strip = morphStripRef.current;
+          gsap.fromTo(strip,
+            { x: -60, opacity: 0.45 },
+            {
+              x: 0, opacity: 1, ease: "none",
+              scrollTrigger: {
+                trigger: strip,
+                start: "top bottom",
+                end: "top 78%",
+                scrub: 1,
+              },
+            }
+          );
+        }
       }
-    }
 
-    /* ---- shared reveal engine: depth + blur wipe, lightly scrubbed to scroll
-       so content keeps surfacing as you scroll rather than just fading in once ---- */
-    const revealFrom = { autoAlpha: 0, x: -60, scale: 0.95, filter: "blur(12px)" };
-    const revealTo = { autoAlpha: 1, x: 0, scale: 1, filter: "blur(0px)", ease: "power3.out" };
+      /* ---- shared reveal engine: depth + blur wipe, lightly scrubbed to scroll
+         so content keeps surfacing as you scroll rather than just fading in once ---- */
+      const revealFrom = { autoAlpha: 0, x: -60, scale: 0.95, filter: "blur(12px)" };
+      const revealTo = { autoAlpha: 1, x: 0, scale: 1, filter: "blur(0px)", ease: "power3.out" };
 
-    gsap.utils.toArray<Element>(".reveal").forEach((el) => {
-      gsap.fromTo(el, revealFrom, {
-        ...revealTo,
-        duration: 1.1,
-        scrollTrigger: { trigger: el, start: "top 92%", end: "top 62%", scrub: 0.6 },
-      });
-    });
-
-    /* one ScrollTrigger per group + GSAP stagger, instead of one per card */
-    const revealGroup = (containerSelector: string, itemSelector: string, stagger = 0.08) => {
-      document.querySelectorAll(containerSelector).forEach((container) => {
-        const items = container.querySelectorAll(itemSelector);
-        if (!items.length) return;
-        gsap.fromTo(items, revealFrom, {
+      gsap.utils.toArray<Element>(".reveal").forEach((el) => {
+        gsap.fromTo(el, revealFrom, {
           ...revealTo,
-          duration: 0.95,
-          stagger,
-          scrollTrigger: { trigger: container, start: "top 88%", end: "bottom 55%", scrub: 0.6 },
+          duration: 1.1,
+          scrollTrigger: { trigger: el, start: "top 92%", end: "top 62%", scrub: 0.6 },
         });
       });
-    };
-    revealGroup(".feature-list", ".feature-item", 0.06);
-    revealGroup("#workGrid", ".work-row", 0.03);
 
-    /* ---- WHY MORPH: spotlight follows scroll onto the active answer ---- */
-    gsap.utils.toArray<HTMLElement>(".why-item").forEach((el) => {
-      ScrollTrigger.create({
-        trigger: el, start: "top 60%", end: "bottom 60%",
-        onEnter: () => el.classList.add("active"),
-        onEnterBack: () => el.classList.add("active"),
-        onLeave: () => el.classList.remove("active"),
-        onLeaveBack: () => el.classList.remove("active"),
+      /* one ScrollTrigger per group + GSAP stagger, instead of one per card */
+      const revealGroup = (containerSelector: string, itemSelector: string, stagger = 0.08) => {
+        document.querySelectorAll(containerSelector).forEach((container) => {
+          const items = container.querySelectorAll(itemSelector);
+          if (!items.length) return;
+          gsap.fromTo(items, revealFrom, {
+            ...revealTo,
+            duration: 0.95,
+            stagger,
+            scrollTrigger: { trigger: container, start: "top 88%", end: "bottom 55%", scrub: 0.6 },
+          });
+        });
+      };
+      revealGroup(".feature-list", ".feature-item", 0.06);
+      revealGroup("#workGrid", ".work-row", 0.03);
+
+      /* ---- WHY MORPH: spotlight follows scroll onto the active answer ---- */
+      gsap.utils.toArray<HTMLElement>(".why-item").forEach((el) => {
+        ScrollTrigger.create({
+          trigger: el, start: "top 60%", end: "bottom 60%",
+          onEnter: () => el.classList.add("active"),
+          onEnterBack: () => el.classList.add("active"),
+          onLeave: () => el.classList.remove("active"),
+          onLeaveBack: () => el.classList.remove("active"),
+        });
+      });
+
+      /* ---- footprint counters ---- */
+      document.querySelectorAll<HTMLElement>(".fp-num").forEach((el) => {
+        const t = parseInt(el.dataset.count ?? "0", 10);
+        ScrollTrigger.create({
+          trigger: el, start: "top 90%", once: true,
+          onEnter() {
+            gsap.to({ val: 0 }, { val: t, duration: 1.4, ease: "power2.out", onUpdate() { el.textContent = Math.round(this.targets()[0].val) + "+"; } });
+          },
+        });
       });
     });
 
@@ -121,17 +138,6 @@ export default function Page() {
       if (firstVisibleIdx !== null) setActivePreview(firstVisibleIdx);
     };
     filtersEl.addEventListener("click", filterHandler);
-
-    /* ---- footprint counters ---- */
-    document.querySelectorAll<HTMLElement>(".fp-num").forEach((el) => {
-      const t = parseInt(el.dataset.count ?? "0", 10);
-      ScrollTrigger.create({
-        trigger: el, start: "top 90%", once: true,
-        onEnter() {
-          gsap.to({ val: 0 }, { val: t, duration: 1.4, ease: "power2.out", onUpdate() { el.textContent = Math.round(this.targets()[0].val) + "+"; } });
-        },
-      });
-    });
 
     /* ---- lightbox ---- */
     const lightbox = document.getElementById("lightbox")!;
@@ -190,8 +196,6 @@ export default function Page() {
       closeBtn.removeEventListener("click", closeHandler);
       lightbox.removeEventListener("click", bgHandler);
       cleanupMotion();
-      ScrollTrigger.getAll().forEach((st) => st.kill());
-      gsap.globalTimeline.clear();
       ctx.revert();
     };
   }, []);
