@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, forwardRef, type CSSProperties } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { animate } from "motion";
@@ -114,8 +115,12 @@ export default function Page() {
     };
     const rowEnterHandlers = workRows.map((row) => {
       const handler = () => setActivePreview(row.dataset.idx);
+      // mouseenter/focus cover desktop hover; click covers mobile tap,
+      // which never fires mouseenter, so the preview image otherwise
+      // never updates on touch devices.
       row.addEventListener("mouseenter", handler);
       row.addEventListener("focus", handler);
+      row.addEventListener("click", handler);
       return [row, handler] as [HTMLElement, () => void];
     });
 
@@ -132,7 +137,16 @@ export default function Page() {
         const show = f === "all" || row.dataset.cat === f;
         if (show && firstVisibleIdx === null) firstVisibleIdx = row.dataset.idx ?? null;
         gsap.to(row, {
-          opacity: show ? 1 : 0, scale: show ? 1 : 0.92, duration: 0.35, ease: "power2.out",
+          opacity: show ? 1 : 0, scale: show ? 1 : 0.92,
+          // .work-row starts blurred/offset by default (the shared .reveal
+          // base state) and only clears via the scroll-scrubbed reveal
+          // animation — if a row hadn't finished that scrub yet, filtering
+          // it into view left it still visibly blurred. Force the fully-
+          // revealed end state here so a shown row is always crisp,
+          // independent of scroll position.
+          x: show ? 0 : undefined,
+          filter: show ? "blur(0px)" : undefined,
+          duration: 0.35, ease: "power2.out",
           onStart() { if (show) row.style.display = "flex"; },
           onComplete() { if (!show) row.style.display = "none"; },
         });
@@ -191,7 +205,7 @@ export default function Page() {
 
     /* ================= cleanup ================= */
     return () => {
-      rowEnterHandlers.forEach(([row, h]) => { row.removeEventListener("mouseenter", h); row.removeEventListener("focus", h); });
+      rowEnterHandlers.forEach(([row, h]) => { row.removeEventListener("mouseenter", h); row.removeEventListener("focus", h); row.removeEventListener("click", h); });
       filtersEl.removeEventListener("click", filterHandler);
       document.removeEventListener("click", openHandler);
       closeBtn.removeEventListener("click", closeHandler);
@@ -364,9 +378,9 @@ export default function Page() {
             <ScrollFloat className="cta-title" style={{ marginTop: 22, marginBottom: 30 }}>Drop a line if you want to collab.</ScrollFloat>
             <p className="cta-sub">One studio, six disciplines, worldwide delivery. Tell us what needs to move.</p>
             <div className="cta-actions">
-              <a href="https://www.getmorph.com/contact.html" className="btn">Get in touch
+              <Link href="/contact" className="btn">Get in touch
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M7 17L17 7M7 7h10v10" /></svg>
-              </a>
+              </Link>
               <a href="tel:+917568756800" className="btn btn-outline">+91 7568 7568 00</a>
             </div>
           </div>
