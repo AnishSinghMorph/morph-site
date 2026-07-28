@@ -66,7 +66,7 @@ export default function AboutPage() {
         image={`${IMG}/content_1.png`}
         imageAlt="Morph Digital Solutions"
         breadcrumbs={breadcrumbs}
-        primary={{ label: "Get in touch", href: "https://www.getmorph.com/contact.html" }}
+        primary={{ label: "Get in touch", href: "/contact" }}
         secondary={{ label: "Our Services", href: "/services" }}
       />
 
@@ -127,7 +127,7 @@ export default function AboutPage() {
       <CTASection
         title="Let's build your next experience."
         sub="One studio, six disciplines, worldwide delivery. Tell us what needs to move."
-        primary={{ label: "Get in touch", href: "https://www.getmorph.com/contact.html" }}
+        primary={{ label: "Get in touch", href: "/contact" }}
         secondary={{ label: "Call us", href: "tel:+917568756800" }}
       />
     </main>

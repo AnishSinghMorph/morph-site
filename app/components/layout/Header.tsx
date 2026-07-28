@@ -140,7 +140,7 @@ export default function Header() {
                     <a href={link.href} onClick={closeMenu} key={link.key}>{link.label}</a>
                   )
                 )}
-                <a href="https://www.getmorph.com/contact.html" onClick={closeMenu}>Contact</a>
+                <Link href="/contact" onClick={closeMenu}>Contact</Link>
               </div>
             </div>
           </div>

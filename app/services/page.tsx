@@ -22,7 +22,7 @@ export default function ServicesHubPage() {
         image={`${IMG}/content_1.png`}
         imageAlt="Morph service disciplines"
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Services" }]}
-        primary={{ label: "Get in touch", href: "https://www.getmorph.com/contact.html" }}
+        primary={{ label: "Get in touch", href: "/contact" }}
       />
       <section className="services">
         <div className="wrap">
@@ -36,7 +36,7 @@ export default function ServicesHubPage() {
       <CTASection
         title="Let's build your next experience."
         sub="One studio, six disciplines, worldwide delivery. Tell us what needs to move."
-        primary={{ label: "Get in touch", href: "https://www.getmorph.com/contact.html" }}
+        primary={{ label: "Get in touch", href: "/contact" }}
         secondary={{ label: "View Use Cases", href: "/use-cases" }}
       />
     </main>

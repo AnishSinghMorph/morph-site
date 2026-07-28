@@ -70,7 +70,7 @@ export default async function ServiceDetailPage({ params }: Params) {
         image={service.heroImage}
         imageAlt={service.title}
         breadcrumbs={breadcrumbs}
-        primary={{ label: "Get in touch", href: "https://www.getmorph.com/contact.html" }}
+        primary={{ label: "Get in touch", href: "/contact" }}
         secondary={{ label: "All Services", href: "/services" }}
       />
 
@@ -176,7 +176,7 @@ export default async function ServiceDetailPage({ params }: Params) {
       <CTASection
         title="Let's build your next experience."
         sub="One studio, six disciplines, worldwide delivery. Tell us what needs to move."
-        primary={{ label: "Get in touch", href: "https://www.getmorph.com/contact.html" }}
+        primary={{ label: "Get in touch", href: "/contact" }}
         secondary={{ label: "Call us", href: "tel:+917568756800" }}
       />
     </main>

@@ -61,7 +61,7 @@ export default async function UseCaseDetailPage({ params }: Params) {
         image={useCase.heroImage}
         imageAlt={useCase.title}
         breadcrumbs={breadcrumbs}
-        primary={{ label: "Get in touch", href: "https://www.getmorph.com/contact.html" }}
+        primary={{ label: "Get in touch", href: "/contact" }}
         secondary={{ label: "All Use Cases", href: "/use-cases" }}
       />
 
@@ -131,7 +131,7 @@ export default async function UseCaseDetailPage({ params }: Params) {
       <CTASection
         title="Let's build for your industry."
         sub="One studio, six disciplines, worldwide delivery. Tell us what needs to move."
-        primary={{ label: "Get in touch", href: "https://www.getmorph.com/contact.html" }}
+        primary={{ label: "Get in touch", href: "/contact" }}
         secondary={{ label: "Call us", href: "tel:+917568756800" }}
       />
     </main>

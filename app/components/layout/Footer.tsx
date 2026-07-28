@@ -51,11 +51,11 @@ export default function Footer() {
             <div className="footer-col"><h4>Company</h4>
               <a href="https://www.getmorph.com/experience-centers.html">Experience Centers</a>
               <a href="https://www.getmorph.com/warranty.html">Warranty</a>
-              <a href="https://www.getmorph.com/contact.html">Contact</a>
+              <Link href="/contact">Contact</Link>
             </div>
             <div className="footer-col"><h4>Direct</h4>
               <a href="tel:+917568756800">+91 7568 7568 00</a>
-              <a href="https://www.getmorph.com/contact.html">Drop a line</a>
+              <Link href="/contact">Drop a line</Link>
             </div>
           </div>
         </div>
