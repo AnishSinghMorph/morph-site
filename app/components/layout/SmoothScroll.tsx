@@ -31,25 +31,28 @@ export default function SmoothScroll() {
       window.__lenis = lenis;
     }
 
-    const anchorHandlers: [Element, EventListener][] = [];
-    document.querySelectorAll('a[href^="#"]').forEach((a) => {
-      const handler = (e: Event) => {
-        const id = a.getAttribute("href");
-        if (!id || id.length <= 1) return;
-        const target = document.querySelector(id);
-        if (!target) return;
-        e.preventDefault();
-        if (lenis) lenis.scrollTo(target as HTMLElement, { offset: -90, duration: 1.3 });
-        else target.scrollIntoView({ behavior: "smooth", block: "start" });
-      };
-      a.addEventListener("click", handler);
-      anchorHandlers.push([a, handler]);
-    });
+    // Delegated on `document` (which persists across client-side route
+    // changes in the persistent root layout) instead of bound per-element
+    // at mount time — a per-element binding only ever sees the anchors
+    // present at first paint and goes stale the moment a route change
+    // mounts new ones (e.g. navigating from /services back to Home).
+    const anchorClickHandler = (e: MouseEvent) => {
+      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
+      if (!a) return;
+      const id = a.getAttribute("href");
+      if (!id || id.length <= 1) return;
+      const target = document.querySelector(id);
+      if (!target) return;
+      e.preventDefault();
+      if (lenis) lenis.scrollTo(target as HTMLElement, { offset: -90, duration: 1.3 });
+      else target.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    document.addEventListener("click", anchorClickHandler);
 
     ScrollTrigger.refresh();
 
     return () => {
-      anchorHandlers.forEach(([a, h]) => a.removeEventListener("click", h));
+      document.removeEventListener("click", anchorClickHandler);
       if (tickerRaf) gsap.ticker.remove(tickerRaf);
       if (lenis) {
         lenis.destroy();
