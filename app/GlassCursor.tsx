@@ -2,13 +2,8 @@
 
 import { useEffect, useRef } from "react";
 
-/**
- * A small "fluid glass" lens that trails the pointer and refracts the real page
- * behind it via the #liquid-glass SVG displacement filter (CSS backdrop-filter).
- * Cheap compared to a WebGL lens, and it distorts actual DOM content.
- */
 export default function GlassCursor() {
-  const ref = useRef(null);
+  const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = ref.current;
@@ -25,7 +20,7 @@ export default function GlassCursor() {
     let shown = false;
     const SIZE = 68;
 
-    const onMove = (e) => {
+    const onMove = (e: PointerEvent) => {
       tx = e.clientX;
       ty = e.clientY;
       if (!shown) {
@@ -36,8 +31,9 @@ export default function GlassCursor() {
     const onDown = () => el.classList.add("is-down");
     const onUp = () => el.classList.remove("is-down");
     const onLeave = () => { el.style.opacity = "0"; shown = false; };
-    const onOver = (e) => {
-      const interactive = e.target.closest?.("a, button, .work-card, .svc-card, .chip, input, textarea, [role='button']");
+    const onOver = (e: PointerEvent) => {
+      const target = e.target as HTMLElement;
+      const interactive = target.closest?.("a, button, .work-card, .svc-card, .entity-card, .chip, input, textarea, [role='button']");
       el.classList.toggle("is-hot", !!interactive);
     };
 
