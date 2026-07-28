@@ -44,7 +44,7 @@ export default function Footer() {
           </div>
           <div className="footer-cols">
             <div className="footer-col"><h4>Studio</h4>
-              <a href="https://www.getmorph.com/concept.html">Concept</a>
+              <Link href="/about">About</Link>
               <Link href="/services">Services</Link>
               <Link href="/use-cases">Use Cases</Link>
             </div>

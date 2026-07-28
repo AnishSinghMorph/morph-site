@@ -11,7 +11,7 @@ const NAV_LINKS = [
   { key: "home", label: "Home", href: "/" },
   { key: "services", label: "Services", href: "/services" },
   { key: "use-cases", label: "Use Cases", href: "/use-cases" },
-  { key: "about", label: "About", href: "https://www.getmorph.com/concept.html" },
+  { key: "about", label: "About", href: "/about" },
 ];
 
 export default function Header() {
