@@ -14,6 +14,12 @@ declare global {
 export default function SmoothScroll() {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
+    // Mobile browsers fire resize events when the address bar auto-hides/
+    // shows during scroll; without this, ScrollTrigger recalculates every
+    // trigger's start/end position mid-scroll, which is what was causing
+    // sections like the footprint counters to silently never fire on
+    // mobile. Set once, globally, before any other ScrollTrigger mounts.
+    ScrollTrigger.config({ ignoreMobileResize: true });
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let lenis: Lenis | null = null;
     let tickerRaf: ((time: number) => void) | null = null;
