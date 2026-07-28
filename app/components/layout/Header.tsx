@@ -105,9 +105,13 @@ export default function Header() {
             </span>
           </Link>
           <div className="nav-pill">
-            {NAV_LINKS.map((link) => (
-              <a href={link.href} data-key={link.key} key={link.key}>{link.label}</a>
-            ))}
+            {NAV_LINKS.map((link) =>
+              link.href.startsWith("/") ? (
+                <Link href={link.href} data-key={link.key} key={link.key}>{link.label}</Link>
+              ) : (
+                <a href={link.href} data-key={link.key} key={link.key}>{link.label}</a>
+              )
+            )}
           </div>
           <div className="nav-cta">
             <div className="nav-social">
@@ -129,9 +133,13 @@ export default function Header() {
                 <span /><span />
               </button>
               <div className={`nav-dropdown${menuOpen ? " open" : ""}`} aria-hidden={!menuOpen}>
-                {NAV_LINKS.map((link) => (
-                  <a href={link.href} onClick={closeMenu} key={link.key}>{link.label}</a>
-                ))}
+                {NAV_LINKS.map((link) =>
+                  link.href.startsWith("/") ? (
+                    <Link href={link.href} onClick={closeMenu} key={link.key}>{link.label}</Link>
+                  ) : (
+                    <a href={link.href} onClick={closeMenu} key={link.key}>{link.label}</a>
+                  )
+                )}
                 <a href="https://www.getmorph.com/contact.html" onClick={closeMenu}>Contact</a>
               </div>
             </div>

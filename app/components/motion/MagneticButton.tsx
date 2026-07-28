@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, type MouseEvent, type ReactNode } from "react";
+import Link from "next/link";
 import { animate } from "motion";
 
 interface MagneticButtonProps {
@@ -34,6 +35,17 @@ export default function MagneticButton({
     if (!el) return;
     animate(el, { x: 0, y: 0 }, { type: "spring", stiffness: 300, damping: 20 });
   };
+
+  // internal routes go through next/link for client-side navigation, so the
+  // persistent root layout (and its scoped GSAP context) survives the move;
+  // external/tel/mailto links stay as plain anchors
+  if (!external && href.startsWith("/")) {
+    return (
+      <Link ref={ref} href={href} className={className} onMouseMove={onMove} onMouseLeave={onLeave}>
+        {children}
+      </Link>
+    );
+  }
 
   return (
     <a
