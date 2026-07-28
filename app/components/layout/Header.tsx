@@ -97,12 +97,12 @@ export default function Header() {
       <div className="wrap">
         <div className="nav-shell liquid-glass">
           <Link href="/" className="logo">
-            <span className="dot" />
             <span className="logo-img">
               {["M", "O", "R", "P", "H"].map((l) => (
                 <img src={`/assets/logo/${l}.png`} alt={l} key={l} />
               ))}
             </span>
+            <span className="dot" />
           </Link>
           <div className="nav-pill">
             {NAV_LINKS.map((link) =>

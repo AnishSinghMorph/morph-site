@@ -56,8 +56,8 @@ header.scrolled .nav-shell:not(.liquid-glass){
   background:rgba(17,18,20,.72);border-color:var(--line);
   backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
 }
-.logo{font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;}
-.logo .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);}
+.logo{font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:-.01em;display:flex;align-items:flex-end;gap:3px;}
+.logo .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);margin-bottom:1px;}
 .logo-img{display:flex;align-items:center;gap:2px;height:22px;}
 .logo-img img{height:100%;width:auto;filter:brightness(0) invert(1);display:block;}
 footer .logo-img{height:28px;}
@@ -390,22 +390,11 @@ footer{background:var(--ink);border-top:1px solid var(--line);padding-top:70px;}
 .scroll-float .word{display:inline-block;white-space:nowrap;}
 .scroll-float .char{display:inline-block;will-change:transform,opacity;}
 
-/* ===== FLUID GLASS CURSOR ===== */
-.glass-cursor{
-  position:fixed;top:0;left:0;width:68px;height:68px;border-radius:50%;
-  z-index:9999;pointer-events:none;opacity:0;will-change:transform,opacity;
-  -webkit-backdrop-filter:blur(2px) saturate(1.3) brightness(1.06);
-  backdrop-filter:url(#liquid-glass) blur(1px) saturate(1.3) brightness(1.06);
-  box-shadow:
-    inset 0 1px 2px rgba(255,255,255,.55),
-    inset 0 -3px 6px rgba(0,0,0,.16),
-    0 10px 26px rgba(0,0,0,.18);
-  border:1px solid rgba(255,255,255,.4);
-  transition:opacity .3s var(--ease), background .22s;
+/* ===== ORANGE SMOKE CURSOR (canvas particle trail, see CursorEffect.tsx) ===== */
+.cursor-effect{
+  position:fixed;inset:0;z-index:9999;pointer-events:none;mix-blend-mode:screen;
 }
-.glass-cursor.is-hot{width:92px;height:92px;background:rgba(255,136,0,.10);}
-.glass-cursor.is-down{width:52px;height:52px;}
-@media (hover:none),(pointer:coarse){.glass-cursor{display:none;}}
+@media (hover:none),(pointer:coarse){.cursor-effect{display:none;}}
 
 /* ===== LIQUID GLASS (simeydotme-style refraction) ===== */
 .liquid-glass{
@@ -424,16 +413,18 @@ footer{background:var(--ink);border-top:1px solid var(--line);padding-top:70px;}
   background:linear-gradient(135deg, rgba(255,255,255,.12), rgba(255,255,255,0) 40%, rgba(255,255,255,.05));
 }
 
-/* Nav — extra transparent + stronger liquid refraction */
+/* Nav — extra transparent + stronger liquid refraction, with a crisp top
+   highlight and a soft diagonal sheen for a more polished, "shinier" glass */
 header .nav-shell.liquid-glass{
   background:rgba(17,18,20,.06);
-  border:1px solid rgba(255,255,255,.18);
-  -webkit-backdrop-filter:blur(2px) saturate(1.75) brightness(1.06);
-  backdrop-filter:url(#liquid-glass-nav) blur(2px) saturate(1.75) brightness(1.06);
+  border:1px solid rgba(255,255,255,.2);
+  -webkit-backdrop-filter:blur(2px) saturate(1.85) brightness(1.08);
+  backdrop-filter:url(#liquid-glass-nav) blur(2px) saturate(1.85) brightness(1.08);
   box-shadow:
-    0 12px 40px rgba(0,0,0,.12),
-    inset 0 1px 0 rgba(255,255,255,.42),
-    inset 0 -1px 0 rgba(255,255,255,.06);
+    0 12px 40px rgba(0,0,0,.14),
+    0 1px 0 rgba(255,255,255,.5),
+    inset 0 1.5px 0 rgba(255,255,255,.5),
+    inset 0 -1px 0 rgba(255,255,255,.07);
   transition:
     background .5s var(--ease), border-color .5s var(--ease),
     box-shadow .5s var(--ease), backdrop-filter .5s var(--ease);
@@ -441,25 +432,28 @@ header .nav-shell.liquid-glass{
 header .nav-shell.liquid-glass::before{
   background:linear-gradient(
     125deg,
-    rgba(255,255,255,.22) 0%,
-    rgba(255,255,255,.04) 35%,
+    rgba(255,255,255,.28) 0%,
+    rgba(255,255,255,.05) 30%,
     rgba(255,255,255,0) 55%,
-    rgba(255,255,255,.08) 100%
+    rgba(255,255,255,.1) 100%
   );
 }
 header .nav-shell.liquid-glass::after{
   content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
-  background:radial-gradient(ellipse 80% 50% at 20% 0%, rgba(255,255,255,.14), transparent 60%);
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 0%, rgba(255,255,255,.18), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 85% 100%, rgba(255,136,0,.06), transparent 70%);
 }
 header.scrolled .nav-shell.liquid-glass{
   background:rgba(17,18,20,.12);
-  border-color:rgba(255,255,255,.22);
-  -webkit-backdrop-filter:blur(3px) saturate(1.8) brightness(1.04);
-  backdrop-filter:url(#liquid-glass-nav) blur(3px) saturate(1.8) brightness(1.04);
+  border-color:rgba(255,255,255,.24);
+  -webkit-backdrop-filter:blur(3px) saturate(1.9) brightness(1.05);
+  backdrop-filter:url(#liquid-glass-nav) blur(3px) saturate(1.9) brightness(1.05);
   box-shadow:
-    0 16px 48px rgba(0,0,0,.18),
-    inset 0 1px 0 rgba(255,255,255,.38),
-    inset 0 -1px 0 rgba(255,255,255,.05);
+    0 16px 48px rgba(0,0,0,.2),
+    0 1px 0 rgba(255,255,255,.4),
+    inset 0 1.5px 0 rgba(255,255,255,.42),
+    inset 0 -1px 0 rgba(255,255,255,.06);
 }
 @supports not (backdrop-filter: blur(1px)){
   header .nav-shell.liquid-glass{background:rgba(17,18,20,.55);}
@@ -476,9 +470,11 @@ header.scrolled .nav-shell.liquid-glass{
 }
 .cinema-shade{
   position:absolute;inset:0;pointer-events:none;
+  /* darkened enough across the whole frame — not just top/bottom — that
+     text stays legible even when the video itself turns bright or white */
   background:
-    linear-gradient(180deg, rgba(17,18,20,.62) 0%, rgba(17,18,20,.1) 26%, rgba(17,18,20,.08) 68%, rgba(17,18,20,.66) 100%),
-    radial-gradient(ellipse 120% 90% at 50% 50%, transparent 55%, rgba(17,18,20,.42) 100%);
+    linear-gradient(180deg, rgba(17,18,20,.7) 0%, rgba(17,18,20,.32) 26%, rgba(17,18,20,.3) 68%, rgba(17,18,20,.74) 100%),
+    radial-gradient(ellipse 120% 90% at 50% 50%, transparent 45%, rgba(17,18,20,.5) 100%);
 }
 .cinema-phase{
   position:absolute;inset:0;z-index:2;
@@ -487,7 +483,7 @@ header.scrolled .nav-shell.liquid-glass{
   will-change:opacity,transform,filter;
 }
 .cinema-center{max-width:900px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px;}
-.cinema-sub{color:var(--cream2);font-size:15px;max-width:420px;line-height:1.6;text-shadow:0 2px 18px rgba(0,0,0,.5);}
+.cinema-sub{color:var(--cream2);font-size:15px;max-width:420px;line-height:1.6;text-shadow:0 1px 3px rgba(0,0,0,.85), 0 2px 18px rgba(0,0,0,.5);}
 
 /* Phase 1 — the hero itself: giant wordmark-scale type, grain + glow atmosphere,
    scroll cue + CTAs pinned to the bottom edge. Entrance plays on mount (not
@@ -498,12 +494,14 @@ header.scrolled .nav-shell.liquid-glass{
 }
 .cinema-glow{top:10%;left:50%;width:900px;height:900px;transform:translateX(-50%);}
 .cinema-hero-top{position:relative;z-index:1;}
-.cinema-hero .eyebrow{animation:heroFadeRight .8s var(--ease) .05s both;}
+.cinema-hero .eyebrow{animation:heroFadeRight .8s var(--ease) .05s both;text-shadow:0 1px 3px rgba(0,0,0,.85);}
 .cinema-headline{
   position:relative;z-index:1;
   font-family:var(--display);font-weight:700;letter-spacing:-.03em;color:var(--white);
   text-transform:uppercase;font-size:clamp(52px,10.5vw,148px);line-height:.94;
-  text-shadow:0 4px 60px rgba(0,0,0,.5);
+  /* layered shadow: a tight, high-contrast pass so letterforms stay crisp
+     against bright/white video frames, plus the original soft glow for depth */
+  text-shadow:0 2px 4px rgba(0,0,0,.9), 0 1px 14px rgba(0,0,0,.7), 0 4px 60px rgba(0,0,0,.5);
 }
 .cinema-headline .line{display:block;overflow:hidden;}
 .cinema-headline .line span{display:inline-block;will-change:transform,filter;animation:cinemaRise .9s var(--ease) both;}
@@ -518,10 +516,11 @@ header.scrolled .nav-shell.liquid-glass{
 .cinema-scroll-cue{
   font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--white);
   display:flex;flex-direction:column;line-height:1.5;animation:heroFadeRight .8s var(--ease) .5s both;
+  text-shadow:0 1px 3px rgba(0,0,0,.85);
 }
 .cinema-hero-caption{
   flex:1 1 260px;max-width:320px;font-size:13px;line-height:1.6;color:var(--cream2);
-  text-shadow:0 2px 18px rgba(0,0,0,.5);animation:heroFadeRight .8s var(--ease) .6s both;
+  text-shadow:0 1px 3px rgba(0,0,0,.85), 0 2px 18px rgba(0,0,0,.5);animation:heroFadeRight .8s var(--ease) .6s both;
 }
 .cinema-hero-ctas{display:flex;gap:12px;flex-wrap:wrap;animation:heroFadeRight .8s var(--ease) .75s both;}
 .pill-btn{
@@ -543,7 +542,7 @@ header.scrolled .nav-shell.liquid-glass{
 .cinema-statement{
   font-family:var(--display);font-weight:500;letter-spacing:-.015em;
   font-size:clamp(30px,4.6vw,58px);line-height:1.14;color:var(--white);
-  max-width:880px;text-shadow:0 4px 44px rgba(0,0,0,.5);
+  max-width:880px;text-shadow:0 2px 4px rgba(0,0,0,.85), 0 4px 44px rgba(0,0,0,.5);
 }
 .cinema-statement em{font-style:normal;color:var(--accent);}
 .cinema-grid{
