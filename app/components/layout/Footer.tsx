@@ -4,8 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-const IMG = "https://www.getmorph.com/images/illuminum";
+import { IMG } from "@/lib/site-data";
 
 export default function Footer() {
   useEffect(() => {
