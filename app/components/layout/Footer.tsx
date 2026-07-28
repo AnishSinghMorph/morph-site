@@ -29,12 +29,12 @@ export default function Footer() {
         <div className="footer-top">
           <div className="footer-brand">
             <div className="logo">
-              <span className="dot" />
               <span className="logo-img">
                 {["M", "O", "R", "P", "H"].map((l) => (
                   <img src={`/assets/logo/${l}.png`} alt={l} key={l} />
                 ))}
               </span>
+              <span className="dot" />
             </div>
             <p>A Creative Technology Company producing next-gen experiences for brands and enterprises worldwide.</p>
             <div className="footer-social" style={{ marginTop: 20 }}>
@@ -68,7 +68,6 @@ export default function Footer() {
 
         <div className="footer-bottom">
           <span>© 2026 Morph Digital Solutions. All rights reserved.</span>
-          <span>Blueprint-style refresh — built for getmorph.com</span>
         </div>
       </div>
     </footer>
