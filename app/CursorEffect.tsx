@@ -274,15 +274,22 @@ export default function CursorEffect() {
 
     const SIM_RES = 128;
     const DYE_RES = 720;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
+    // `width`/`height` stay in CSS pixels — every splat/pointer/aspect
+    // calculation below is in that space. Only the canvas's backing store
+    // and the GL viewport are scaled by devicePixelRatio, for a crisp
+    // result on HiDPI displays; the element's on-screen box is already
+    // pinned to the viewport via `position:fixed;inset:0` in CSS, so no
+    // separate style width/height is needed.
     let width = window.innerWidth;
     let height = window.innerHeight;
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      canvas.width = width;
-      canvas.height = height;
-      gl.viewport(0, 0, width, height);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      gl.viewport(0, 0, canvas.width, canvas.height);
     };
     resize();
     window.addEventListener("resize", resize);
@@ -312,7 +319,10 @@ export default function CursorEffect() {
         gl.viewport(0, 0, target.width, target.height);
         gl.bindFramebuffer(gl.FRAMEBUFFER, target.fbo);
       } else {
-        gl.viewport(0, 0, width, height);
+        // the default framebuffer's actual size is the DPR-scaled backing
+        // store (canvas.width/height), not the CSS-pixel `width`/`height`
+        // used everywhere else for splat/aspect math.
+        gl.viewport(0, 0, canvas.width, canvas.height);
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       }
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -373,17 +383,36 @@ export default function CursorEffect() {
 
     let pointerX = width / 2;
     let pointerY = height / 2;
-    let prevX = pointerX;
-    let prevY = pointerY;
     let moved = false;
 
-    const splat = (x: number, y: number, dx: number, dy: number, strength = 1) => {
+    // Splat velocity/radius tuned in *normalized* UV space (0-1), matching
+    // how the reference WebGL-Fluid-Simulation algorithm scales pointer
+    // input — NOT raw pixel deltas. Using raw pixel deltas (e.g. a 100px
+    // mouse jump) as the injected velocity was the bug behind the reported
+    // jitter: on a 2000px-wide screen that's a huge, screen-size-dependent
+    // impulse relative to what the pressure solve at SIM_RES was tuned
+    // for, which destabilizes the simulation into visible noise.
+    const SPLAT_FORCE = 3000;
+    const MAX_NORMALIZED_DELTA = 0.06; // clamp any single-frame jump (fast flicks, re-entry after leaving the window)
+
+    const splat = (xPx: number, yPx: number, dxPx: number, dyPx: number, strength = 1) => {
+      const x = xPx / width;
+      const y = 1 - yPx / height;
+      let dx = (dxPx / width) * SPLAT_FORCE * strength;
+      let dy = (dyPx / height) * SPLAT_FORCE * strength;
+      const mag = Math.hypot(dx, dy);
+      const maxMag = MAX_NORMALIZED_DELTA * SPLAT_FORCE * strength;
+      if (mag > maxMag) {
+        dx = (dx / mag) * maxMag;
+        dy = (dy / mag) * maxMag;
+      }
+
       splatProgram.bind();
       gl.uniform1i(splatProgram.uniforms.uTarget, velocity.read.attach(0));
       gl.uniform1f(splatProgram.uniforms.aspectRatio, width / height);
-      gl.uniform2f(splatProgram.uniforms.point, x / width, 1 - y / height);
-      gl.uniform3f(splatProgram.uniforms.color, dx * strength, -dy * strength, 0);
-      gl.uniform1f(splatProgram.uniforms.radius, 0.0018);
+      gl.uniform2f(splatProgram.uniforms.point, x, y);
+      gl.uniform3f(splatProgram.uniforms.color, dx, -dy, 0);
+      gl.uniform1f(splatProgram.uniforms.radius, 0.0025);
       blit(velocity.write);
       velocity.swap();
 
@@ -393,25 +422,34 @@ export default function CursorEffect() {
       dye.swap();
     };
 
+    // Pointer events are only sampled here — the actual splat() GPU calls
+    // happen once per animation frame inside the render loop below, not
+    // synchronously in these handlers. Firing a full splat (two extra
+    // full-canvas draw calls) directly from pointermove — which can fire
+    // many times between animation frames on a high-poll-rate mouse or
+    // trackpad — was the other half of the reported jitter: irregular,
+    // un-paced GPU work fighting with the simulation's own frame cadence.
+    let pendingDx = 0;
+    let pendingDy = 0;
+    let hasPendingMove = false;
+    let pendingClicks: { x: number; y: number }[] = [];
+
     const onMove = (e: PointerEvent) => {
-      prevX = pointerX;
-      prevY = pointerY;
+      const prevX = pointerX;
+      const prevY = pointerY;
       pointerX = e.clientX;
       pointerY = e.clientY;
-      const dx = pointerX - prevX;
-      const dy = pointerY - prevY;
       if (!moved) {
         moved = true;
         return;
       }
-      splat(pointerX, pointerY, dx * 6, dy * 6, 1);
+      pendingDx += pointerX - prevX;
+      pendingDy += pointerY - prevY;
+      hasPendingMove = true;
     };
 
     const onDown = (e: PointerEvent) => {
-      for (let i = 0; i < 6; i++) {
-        const angle = (i / 6) * Math.PI * 2;
-        splat(e.clientX, e.clientY, Math.cos(angle) * 220, Math.sin(angle) * 220, 1.6);
-      }
+      pendingClicks.push({ x: e.clientX, y: e.clientY });
     };
 
     window.addEventListener("pointermove", onMove);
@@ -419,10 +457,10 @@ export default function CursorEffect() {
 
     let raf = 0;
     let lastTime = performance.now();
-    const CURL_STRENGTH = 22;
-    const VELOCITY_DISSIPATION = 0.985;
+    const CURL_STRENGTH = 18;
+    const VELOCITY_DISSIPATION = 0.98;
     const DENSITY_DISSIPATION = 0.975;
-    const PRESSURE_ITERATIONS = 18;
+    const PRESSURE_ITERATIONS = 24;
 
     const step = (dt: number) => {
       gl.disable(gl.BLEND);
@@ -494,8 +532,28 @@ export default function CursorEffect() {
 
     const loop = () => {
       const now = performance.now();
-      const dt = Math.min((now - lastTime) / 1000, 1 / 30);
+      // Tighter cap than before (1/60s vs 1/30s) — larger timesteps make
+      // the pressure/vorticity passes less stable at this resolution and
+      // were contributing to the reported jitter.
+      const dt = Math.min((now - lastTime) / 1000, 1 / 60);
       lastTime = now;
+
+      if (hasPendingMove) {
+        splat(pointerX, pointerY, pendingDx, pendingDy, 1);
+        pendingDx = 0;
+        pendingDy = 0;
+        hasPendingMove = false;
+      }
+      if (pendingClicks.length > 0) {
+        for (const { x, y } of pendingClicks) {
+          for (let i = 0; i < 6; i++) {
+            const angle = (i / 6) * Math.PI * 2;
+            splat(x, y, Math.cos(angle) * 40, Math.sin(angle) * 40, 1.4);
+          }
+        }
+        pendingClicks = [];
+      }
+
       step(dt);
       render();
       raf = requestAnimationFrame(loop);
