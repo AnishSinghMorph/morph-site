@@ -2,23 +2,20 @@
 
 import { useEffect, useRef, forwardRef, type CSSProperties } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { animate } from "motion";
 import ScrollFloat from "./ScrollFloat";
 import ScrollCinema from "./ScrollCinema";
 import { IMG, works, whyItems, processSteps, clientBrands, filters, menuItems } from "@/lib/site-data";
+import SectionHeading from "@/app/components/ui/SectionHeading";
+import ServiceCard from "@/app/components/cards/ServiceCard";
+import IndustryCard from "@/app/components/cards/IndustryCard";
+import { serviceSummaries } from "@/app/services/data";
+import { useCaseSummaries } from "@/app/use-cases/data";
 
 const InfiniteMenu = dynamic(() => import("./InfiniteMenu"), { ssr: false });
-
-const services = [
-  { n: "01 / 06", img: "content_1.png", title: "Media Creatives", desc: "Motion graphics and screen content designed for large-format displays and video walls.", acc: "#FF8800" },
-  { n: "02 / 06", img: "content_2.png", title: "Software & Applications", desc: "Custom apps, kiosks, and interactive tools that run the experience day to day.", acc: "#2f6fed" },
-  { n: "03 / 06", img: "content_3.png", title: "Films & Content Creation", desc: "Brand films, product videos, and testimonials — shot, edited, delivered end to end.", acc: "#22d3b0" },
-  { n: "04 / 06", img: "content_4.png", title: "Engagement Experiences", desc: "Interactive installations built to get people participating, not just watching.", acc: "#FF8800" },
-  { n: "05 / 06", img: "content_5.png", title: "Technovation Centres", desc: "Full innovation and experience centers, from first concept through commissioning.", acc: "#ffb238" },
-  { n: "06 / 06", img: "content_6.png", title: "Film Digitization & Restoration", desc: "Archival footage cleaned up, restored, and made ready for a new life on screen.", acc: "#6bcf63" },
-];
 
 export default function Page() {
   const morphStripRef = useRef<HTMLElement>(null);
@@ -176,7 +173,6 @@ export default function Page() {
         });
       };
       springHover(".btn", { scale: 1.045, y: -3 });
-      springHover(".svc-card", { scale: 1.015, y: -8 });
       springHover(".work-row", { scale: 1.0, y: 0 });
       springHover(".chip", { scale: 1.03, y: -2 });
       springHover(".filter-btn", { scale: 1.05, y: 0 });
@@ -231,22 +227,43 @@ export default function Page() {
         {/* SERVICES */}
         <section className="services" id="services">
           <div className="wrap">
-            <div className="section-head">
-              <div>
-                <span className="eyebrow">What We Do</span>
-                <ScrollFloat className="section-title" style={{ marginTop: 16 }}>Services We Offer</ScrollFloat>
-              </div>
-              <p className="section-sub reveal">Six disciplines under one roof, built to move together on a single brief.</p>
-            </div>
-
-            <div className="feature-list" id="svcRail">
-              {services.map((s) => (
-                <article className="feature-item svc-card" key={s.n} style={{ "--acc": s.acc } as CSSProperties}>
-                  <span className="feature-num">{s.n}</span>
-                  <div className="feature-thumb"><img src={`${IMG}/${s.img}`} alt="" /></div>
-                  <div className="feature-body"><h3>{s.title}</h3><p>{s.desc}</p></div>
-                </article>
+            <SectionHeading
+              eyebrow="What We Do"
+              title="Services We Offer"
+              sub="Six disciplines under one roof, built to move together on a single brief."
+            />
+            <div className="card-grid">
+              {serviceSummaries.map((item) => (
+                <ServiceCard item={item} key={item.slug} />
               ))}
+            </div>
+            <div className="section-cta-row">
+              <Link href="/services" className="explore-btn">
+                View All Services
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M7 17L17 7M7 7h10v10" /></svg>
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* USE CASES */}
+        <section className="services" id="use-cases">
+          <div className="wrap">
+            <SectionHeading
+              eyebrow="Who We Work With"
+              title="Use Cases"
+              sub="Real industries, real clients — from pharma VR to airport terminals."
+            />
+            <div className="card-grid">
+              {useCaseSummaries.map((item) => (
+                <IndustryCard item={item} key={item.slug} />
+              ))}
+            </div>
+            <div className="section-cta-row">
+              <Link href="/use-cases" className="explore-btn">
+                View All Industries
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M7 17L17 7M7 7h10v10" /></svg>
+              </Link>
             </div>
           </div>
         </section>
